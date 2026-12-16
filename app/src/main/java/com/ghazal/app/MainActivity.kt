@@ -254,7 +254,7 @@ fun BottomNav(route: Route, onSelect: (Route) -> Unit) {
                 else -> false
             }
             Row(
-                Modifier.weight(1f).clip(RoundedCornerShape(24.dp))
+                Modifier.weight(if (active) 1.55f else 0.85f).clip(RoundedCornerShape(24.dp))
                     .background(if (active) Gz.TealLight else Color.Transparent)
                     .clickable { onSelect(target) }
                     .padding(vertical = 9.dp),
@@ -267,8 +267,8 @@ fun BottomNav(route: Route, onSelect: (Route) -> Unit) {
                     modifier = Modifier.size(21.dp)
                 )
                 if (active) {
-                    Spacer(Modifier.width(6.dp))
-                    Txt(label, size = 11.sp, weight = FontWeight.Bold, color = Gz.TealDark, maxLines = 1)
+                    Spacer(Modifier.width(5.dp))
+                    Txt(label, size = 10.sp, weight = FontWeight.Bold, color = Gz.TealDark, maxLines = 1)
                 }
             }
         }

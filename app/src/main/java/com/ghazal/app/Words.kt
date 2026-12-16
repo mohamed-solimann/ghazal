@@ -110,7 +110,7 @@ fun WordsScreen(course: Course, store: Store, tts: TtsEngine, speak: (String) ->
                 Txt("كلماتي", size = 18.sp, weight = FontWeight.Bold)
                 Txt("الكلمات اللي حفظتها", size = 11.sp, weight = FontWeight.Bold, color = Gz.Muted)
             }
-            Chip("${saved.size}", bg = Gz.TealLight, fg = Gz.TealDark, border = Color(0xFFCFE5DF))
+            Chip("${saved.size} كلمة", bg = Gz.TealLight, fg = Gz.TealDark, border = Color(0xFFCFE5DF))
         }
 
         Spacer(Modifier.height(14.dp))

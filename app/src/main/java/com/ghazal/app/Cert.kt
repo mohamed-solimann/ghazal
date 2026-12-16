@@ -119,7 +119,7 @@ fun renderCertificate(ctx: Context, badge: Badge, name: String, dateLabel: Strin
     c.drawText("غ", cx, 258f, tp(76f, 0xFFFFFFFF.toInt(), bold))
 
     c.drawText("غزال", cx, 370f, tp(46f, TEAL, bold))
-    c.drawText("C E R T I F I C A T E", cx, 420f, tp(22f, GOLD, reg))
+    c.drawText("C E R T I F I C A T E", cx, 432f, tp(27f, GOLD, reg))
 
     c.drawText("شهادة إنجاز", cx, 530f, tp(88f, TEAL_DARK, bold))
 
@@ -144,18 +144,18 @@ fun renderCertificate(ctx: Context, badge: Badge, name: String, dateLabel: Strin
         nameSize -= 4f
         namePaint.textSize = nameSize
     }
-    c.drawText(nm, cx, 790f, namePaint)
+    c.drawText(nm, cx, 786f, namePaint)
 
     stroke.color = GOLD
     stroke.strokeWidth = 4f
-    c.drawLine(cx - 200f, 826f, cx + 200f, 826f, stroke)
+    c.drawLine(cx - 200f, 856f, cx + 200f, 856f, stroke)
 
-    c.drawText("لإنجازه", cx, 900f, tp(30f, MUTED, reg))
-    c.drawText(westernDigits(badge.title), cx, 980f, tp(60f, GOLD_DARK, bold))
+    c.drawText("لإنجازه", cx, 922f, tp(30f, MUTED, reg))
+    c.drawText(westernDigits(badge.title), cx, 1000f, tp(60f, GOLD_DARK, bold))
 
     val descPaint = tp(34f, MUTED, reg)
     val descLines = wrap(descPaint, westernDigits(badge.desc), w - 340f)
-    var dy = 1046f
+    var dy = 1062f
     descLines.take(3).forEach { line ->
         c.drawText(line, cx, dy, descPaint)
         dy += 48f
