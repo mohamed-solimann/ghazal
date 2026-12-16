@@ -326,35 +326,67 @@ fun ReviewScreen(course: Course, store: Store, speak: (String) -> Unit) {
         Spacer(Modifier.height(14.dp))
 
         if (!typing) {
-            Column(
-                Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(24.dp))
-                    .background(
-                        if (revealed) Brush.linearGradient(listOf(Color(0xFF12796A), Gz.TealDark))
-                        else Brush.linearGradient(listOf(Gz.Card, Gz.Card))
-                    )
-                    .border(1.dp, if (revealed) Color.Transparent else Gz.Line, RoundedCornerShape(24.dp))
-                    .clickable { revealed = !revealed }
-                    .padding(22.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                if (!revealed) {
-                    EnTxt(plain(card.en), size = 30.sp, weight = FontWeight.Bold, align = TextAlign.Center)
-                    if (card.pos.isNotEmpty()) {
+            Box(Modifier.fillMaxWidth().height(286.dp)) {
+                Column(
+                    Modifier.fillMaxSize().clip(RoundedCornerShape(24.dp))
+                        .background(
+                            if (revealed) Brush.linearGradient(listOf(Color(0xFF12796A), Gz.TealDark))
+                            else Brush.linearGradient(listOf(Gz.Card, Gz.Card))
+                        )
+                        .border(1.dp, if (revealed) Color.Transparent else Gz.Line, RoundedCornerShape(24.dp))
+                        .clickable { revealed = !revealed }
+                        .padding(horizontal = 22.dp, vertical = 26.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    if (!revealed) {
+                        EnTxt(plain(card.en), size = 30.sp, weight = FontWeight.Bold, align = TextAlign.Center)
+                        if (card.pos.isNotEmpty()) {
+                            Spacer(Modifier.height(6.dp))
+                            Box(Modifier.clip(RoundedCornerShape(6.dp)).background(Gz.Sand2).padding(horizontal = 7.dp, vertical = 2.dp)) {
+                                Txt(card.pos, size = 10.sp, weight = FontWeight.Bold, color = Gz.Muted)
+                            }
+                        }
+                        if (card.ex.isNotEmpty()) {
+                            Spacer(Modifier.height(14.dp))
+                            EnTxt(
+                                plain(card.ex), size = 13.sp, color = Gz.Ink2, align = TextAlign.Center,
+                                lineHeight = 21.sp, mod = Modifier.fillMaxWidth()
+                            )
+                            if (card.exAr.isNotEmpty()) {
+                                Spacer(Modifier.height(3.dp))
+                                Txt(
+                                    fmt(card.exAr), size = 11.sp, color = Gz.Muted, align = TextAlign.Center,
+                                    lineHeight = 19.sp, mod = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(16.dp))
+                        Txt("دوس على البطاقة تشوف المعنى", size = 11.sp, weight = FontWeight.Bold, color = Gz.Muted)
+                    } else {
+                        Txt(fmt(card.ar), size = 25.sp, weight = FontWeight.Bold, color = Color.White, align = TextAlign.Center, lineHeight = 38.sp)
                         Spacer(Modifier.height(8.dp))
-                        Box(Modifier.clip(RoundedCornerShape(6.dp)).background(Gz.Sand2).padding(horizontal = 7.dp, vertical = 2.dp)) {
-                            Txt(card.pos, size = 10.sp, weight = FontWeight.Bold, color = Gz.Muted)
+                        Txt(fmt(card.en), size = 13.sp, color = Color(0xCCFFFFFF), align = TextAlign.Center)
+                        if (card.ex.isNotEmpty()) {
+                            Spacer(Modifier.height(12.dp))
+                            Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x33FFFFFF)))
+                            Spacer(Modifier.height(10.dp))
+                            EnTxt(
+                                plain(card.ex), size = 12.sp, color = Color(0xE6FFFFFF), align = TextAlign.Center,
+                                lineHeight = 20.sp, mod = Modifier.fillMaxWidth()
+                            )
+                            if (card.exAr.isNotEmpty()) {
+                                Spacer(Modifier.height(2.dp))
+                                Txt(
+                                    fmt(card.exAr), size = 10.sp, color = Color(0xB3FFFFFF), align = TextAlign.Center,
+                                    lineHeight = 17.sp, mod = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
                     }
-                    Spacer(Modifier.height(22.dp))
-                    Txt("دوس على البطاقة تشوف المعنى", size = 11.sp, weight = FontWeight.Bold, color = Gz.Muted)
-                } else {
-                    Txt(fmt(card.ar), size = 25.sp, weight = FontWeight.Bold, color = Color.White, align = TextAlign.Center, lineHeight = 38.sp)
-                    Spacer(Modifier.height(10.dp))
-                    Txt(fmt(card.en), size = 13.sp, color = Color(0xCCFFFFFF), align = TextAlign.Center)
-                    Spacer(Modifier.height(14.dp))
-                    PBtn("اسمعها", bg = Color(0x1FFFFFFF), fg = Color.White, borderColor = Color(0x44FFFFFF),
-                        size = 12.sp, padV = 8.dp) { speak(card.en) }
+                }
+                Box(Modifier.align(Alignment.TopStart).padding(10.dp)) {
+                    Speaker(30.dp) { speak(card.en) }
                 }
             }
             Spacer(Modifier.height(14.dp))
@@ -444,8 +476,8 @@ fun ReviewScreen(course: Course, store: Store, speak: (String) -> Unit) {
         }
         Spacer(Modifier.height(14.dp))
         Txt(
-            "الصندوق ${card.box + 1} من 6 · اتشاف ${card.seen} مرة",
-            size = 11.sp, color = Gz.Muted, align = TextAlign.Center, mod = Modifier.fillMaxWidth()
+            "الصندوق ${card.box + 1} من 6 · شوفتها ${card.seen} مرة",
+            size = 12.sp, color = Gz.Muted, align = TextAlign.Center, mod = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(24.dp))
     }

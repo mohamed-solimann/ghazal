@@ -46,11 +46,15 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+/** keep digits western even when the phone itself is set to an arabic locale */
+private val LatinDigits = LocaleList("en-US")
 
 @Composable
 fun Txt(
@@ -64,7 +68,7 @@ fun Txt(
     mod: Modifier = Modifier
 ) {
     Text(
-        text = text,
+        text = westernDigits(text),
         modifier = mod,
         color = color,
         fontSize = size,
@@ -73,7 +77,7 @@ fun Txt(
         textAlign = align,
         maxLines = maxLines,
         lineHeight = lineHeight,
-        style = TextStyle(fontFamily = Cairo, fontSize = size)
+        style = TextStyle(fontFamily = Cairo, fontSize = size, localeList = LatinDigits)
     )
 }
 
@@ -89,7 +93,7 @@ fun EnTxt(
     mod: Modifier = Modifier
 ) {
     Text(
-        text = text,
+        text = westernDigits(text),
         modifier = mod,
         color = color,
         fontSize = size,
@@ -98,7 +102,10 @@ fun EnTxt(
         textAlign = align,
         maxLines = maxLines,
         lineHeight = lineHeight,
-        style = TextStyle(fontFamily = Cairo, fontSize = size, textDirection = TextDirection.Ltr)
+        style = TextStyle(
+            fontFamily = Cairo, fontSize = size, textDirection = TextDirection.Ltr,
+            localeList = LatinDigits
+        )
     )
 }
 
@@ -287,29 +294,44 @@ private val COL_POS = 32.dp
  * columns right to left: speaker | english | pos chip | arabic meaning | save star
  */
 @Composable
-fun WordRow(w: Word, saved: Boolean, onSpeak: () -> Unit, onSave: () -> Unit) {
-    Row(
+fun WordRow(w: Word, saved: Boolean, onSpeak: () -> Unit, onSave: () -> Unit, showEx: Boolean = false) {
+    Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Gz.Card)
-            .border(1.dp, Gz.Line, RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .border(1.dp, Gz.Line, RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 9.dp)
     ) {
-        Speaker(28.dp, onSpeak)
-        Spacer(Modifier.width(8.dp))
-        EnTxt(
-            plain(w.en), size = 15.sp, weight = FontWeight.Bold, align = TextAlign.Right,
-            maxLines = 2, mod = Modifier.width(COL_EN)
-        )
-        Box(Modifier.width(COL_POS), contentAlignment = Alignment.Center) {
-            if (w.pos.isNotEmpty()) {
-                Box(Modifier.clip(RoundedCornerShape(5.dp)).background(Gz.Sand2).padding(horizontal = 5.dp, vertical = 1.dp)) {
-                    Txt(w.pos, size = 10.sp, weight = FontWeight.Bold, color = Gz.Muted)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Speaker(28.dp, onSpeak)
+            Spacer(Modifier.width(8.dp))
+            EnTxt(
+                plain(w.en), size = 15.sp, weight = FontWeight.Bold, align = TextAlign.Right,
+                maxLines = 2, mod = Modifier.width(COL_EN)
+            )
+            Box(Modifier.width(COL_POS), contentAlignment = Alignment.Center) {
+                if (w.pos.isNotEmpty()) {
+                    Box(Modifier.clip(RoundedCornerShape(5.dp)).background(Gz.Sand2).padding(horizontal = 5.dp, vertical = 1.dp)) {
+                        Txt(w.pos, size = 10.sp, weight = FontWeight.Bold, color = Gz.Muted)
+                    }
                 }
             }
+            Spacer(Modifier.width(4.dp))
+            Txt(fmt(w.ar), size = 13.sp, color = Gz.Muted, maxLines = 2, mod = Modifier.weight(1f))
+            Spacer(Modifier.width(3.dp))
+            SaveStar(saved, 26.dp, onSave)
         }
-        Spacer(Modifier.width(4.dp))
-        Txt(fmt(w.ar), size = 13.sp, color = Gz.Muted, maxLines = 2, mod = Modifier.weight(1f))
-        Spacer(Modifier.width(3.dp))
-        SaveStar(saved, 26.dp, onSave)
+        if (showEx && w.ex.isNotEmpty()) {
+            Spacer(Modifier.height(6.dp))
+            EnTxt(
+                plain(w.ex), size = 11.sp, color = Gz.Muted, maxLines = 2,
+                lineHeight = 17.sp, mod = Modifier.fillMaxWidth().padding(start = 6.dp)
+            )
+            if (w.exAr.isNotEmpty()) {
+                Spacer(Modifier.height(1.dp))
+                Txt(
+                    fmt(w.exAr), size = 10.sp, color = Gz.Muted, maxLines = 2,
+                    lineHeight = 16.sp, mod = Modifier.fillMaxWidth().padding(start = 6.dp)
+                )
+            }
+        }
     }
 }
 

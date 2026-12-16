@@ -87,6 +87,7 @@ fun WordsScreen(course: Course, store: Store, tts: TtsEngine, speak: (String) ->
     var newAr by remember { mutableStateOf("") }
 
     val saved = store.savedWords()
+    val byEn = remember(course) { course.vocab().associateBy { it.en.trim().lowercase() } }
     val meaning = store.state.speakMeaning
     val groups = remember(course) { catalogGroups(course) }
 
@@ -201,10 +202,11 @@ fun WordsScreen(course: Course, store: Store, tts: TtsEngine, speak: (String) ->
                 saved.forEach { w ->
                     Box(Modifier.padding(bottom = 8.dp)) {
                         WordRow(
-                            Word(w.en, w.ar, w.pos),
+                            byEn[w.en.trim().lowercase()] ?: Word(w.en, w.ar, w.pos),
                             true,
                             { speak(w.en) },
-                            { store.toggleSaved(w.en, w.ar, w.pos) }
+                            { store.toggleSaved(w.en, w.ar, w.pos) },
+                            showEx = true
                         )
                     }
                 }

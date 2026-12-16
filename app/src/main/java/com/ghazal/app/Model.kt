@@ -4,7 +4,14 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class Word(val en: String, val ar: String, val pos: String, val unit: Int = 0)
+data class Word(
+    val en: String,
+    val ar: String,
+    val pos: String,
+    val unit: Int = 0,
+    val ex: String = "",
+    val exAr: String = ""
+)
 data class DLine(val who: String, val en: String, val ar: String)
 data class Question(val q: String, val opts: List<String>, val a: Int, val why: String)
 
@@ -155,7 +162,12 @@ object CourseRepo {
         val ea = root.optJSONArray("extra") ?: JSONArray()
         for (i in 0 until ea.length()) {
             val w = ea.getJSONObject(i)
-            extra.add(Word(w.getString("en"), w.getString("ar"), w.optString("pos", ""), w.optInt("unit", 0)))
+            extra.add(
+                Word(
+                    w.getString("en"), w.getString("ar"), w.optString("pos", ""), w.optInt("unit", 0),
+                    w.optString("ex", ""), w.optString("exAr", "")
+                )
+            )
         }
         return Course(levels, extra)
     }
@@ -203,7 +215,12 @@ object CourseRepo {
             val ia = o.getJSONArray("items")
             for (i in 0 until ia.length()) {
                 val w = ia.getJSONObject(i)
-                items.add(Word(w.getString("en"), w.getString("ar"), w.optString("pos", "")))
+                items.add(
+                    Word(
+                        w.getString("en"), w.getString("ar"), w.optString("pos", ""), 0,
+                        w.optString("ex", ""), w.optString("exAr", "")
+                    )
+                )
             }
             if (o.optString("t") == "ex") Block.Ex(items) else Block.Words(items)
         }

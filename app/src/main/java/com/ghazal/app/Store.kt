@@ -22,7 +22,9 @@ data class Card(
     val unit: Int = 0,
     var box: Int = 0,
     var due: Long = 0L,
-    var seen: Int = 0
+    var seen: Int = 0,
+    var ex: String = "",
+    var exAr: String = ""
 )
 
 data class LessonRec(var done: Boolean = false, var best: Int = 0, var attempts: Int = 0)
@@ -126,7 +128,8 @@ class Store(private val ctx: Context) {
                     val c = d.getJSONObject(k)
                     s.cards[k] = Card(
                         c.optString("en"), c.optString("ar"), c.optString("pos"),
-                        c.optInt("unit"), c.optInt("box"), c.optLong("due"), c.optInt("seen")
+                        c.optInt("unit"), c.optInt("box"), c.optLong("due"), c.optInt("seen"),
+                        c.optString("ex"), c.optString("exAr")
                     )
                 }
             }
@@ -176,6 +179,7 @@ class Store(private val ctx: Context) {
                 k,
                 JSONObject().put("en", c.en).put("ar", c.ar).put("pos", c.pos)
                     .put("unit", c.unit).put("box", c.box).put("due", c.due).put("seen", c.seen)
+                    .put("ex", c.ex).put("exAr", c.exAr)
             )
         }
         o.put("cards", cards)
@@ -201,11 +205,18 @@ class Store(private val ctx: Context) {
             val k = w.en.lowercase()
             val existing = state.cards[k]
             if (existing == null) {
-                state.cards[k] = Card(w.en, w.ar, w.pos, w.unit)
+                state.cards[k] = Card(w.en, w.ar, w.pos, w.unit, ex = w.ex, exAr = w.exAr)
                 changed = true
-            } else if (existing.ar != w.ar) {
-                existing.ar = w.ar
-                changed = true
+            } else {
+                if (existing.ar != w.ar) {
+                    existing.ar = w.ar
+                    changed = true
+                }
+                if (existing.ex != w.ex || existing.exAr != w.exAr) {
+                    existing.ex = w.ex
+                    existing.exAr = w.exAr
+                    changed = true
+                }
             }
         }
         if (changed) save()
