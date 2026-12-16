@@ -353,7 +353,7 @@ fun LessonScreen(
             Spacer(Modifier.width(12.dp))
             Box(Modifier.weight(1f)) { Bar((step + 1).toFloat() / n.toFloat(), height = 6.dp) }
             Spacer(Modifier.width(10.dp))
-            Txt("${step + 1}/$n", size = 11.sp, weight = FontWeight.Bold, color = Gz.Muted)
+            EnTxt("${step + 1} / $n", size = 11.sp, weight = FontWeight.Bold, color = Gz.Muted)
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Spacer(Modifier.height(16.dp))

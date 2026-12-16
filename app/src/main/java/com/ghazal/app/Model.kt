@@ -73,11 +73,13 @@ data class Course(val levels: List<Level>, val extra: List<Word>) {
 /* ---------- text helpers ---------- */
 
 private val TAGS = Regex("<[^>]+>")
-private val LATIN = Regex("([A-Za-z][A-Za-z0-9 ,.'\"?!;:()/&-]*)")
+private val EN_SPAN = Regex("<span class=\"en\">(.*?)</span>", RegexOption.DOT_MATCHES_ALL)
+private val LATIN = Regex("([A-Za-z][A-Za-z0-9 _.,'\"?!;:()/&+\\-]*)")
 
 /** strip the little HTML the content carries, then isolate latin runs so bidi keeps them together */
 fun fmt(raw: String): String {
-    var s = raw.replace("<br>", "\n").replace("<br/>", "\n").replace("<br />", "\n")
+    var s = EN_SPAN.replace(raw) { m -> "\u2066" + m.groupValues[1] + "\u2069" }
+    s = s.replace("<br>", "\n").replace("<br/>", "\n").replace("<br />", "\n")
     s = TAGS.replace(s, "")
     s = s.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
         .replace("&quot;", "\"").replace("&#39;", "'")

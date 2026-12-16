@@ -126,7 +126,7 @@ fun QuizScreen(
             Spacer(Modifier.width(12.dp))
             Box(Modifier.weight(1f)) { Bar(idx.toFloat() / total.toFloat(), height = 6.dp) }
             Spacer(Modifier.width(10.dp))
-            Txt("${idx + 1} / $total", size = 11.sp, weight = FontWeight.Bold, color = Gz.Muted)
+            EnTxt("${idx + 1} / $total", size = 11.sp, weight = FontWeight.Bold, color = Gz.Muted)
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Spacer(Modifier.height(12.dp))
@@ -187,7 +187,7 @@ fun QuizScreen(
                             )
                         }
                         Spacer(Modifier.width(11.dp))
-                        Txt(fmt(opt), size = 15.sp, weight = FontWeight.Bold, mod = Modifier.weight(1f))
+                        EnTxt(opt, size = 15.sp, weight = FontWeight.Bold, mod = Modifier.weight(1f))
                     }
                 }
                 if (picked >= 0) {
@@ -301,7 +301,7 @@ fun ReviewScreen(course: Course, store: Store, speak: (String) -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { Bar(idx.toFloat() / queue.size.toFloat(), height = 6.dp) }
             Spacer(Modifier.width(10.dp))
-            Txt("${idx + 1}/${queue.size}", size = 11.sp, weight = FontWeight.Bold, color = Gz.Muted)
+            EnTxt("${idx + 1} / ${queue.size}", size = 11.sp, weight = FontWeight.Bold, color = Gz.Muted)
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Gz.Sand2).padding(4.dp)) {
@@ -338,7 +338,7 @@ fun ReviewScreen(course: Course, store: Store, speak: (String) -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 if (!revealed) {
-                    Txt(fmt(card.en), size = 30.sp, weight = FontWeight.Bold, align = TextAlign.Center)
+                    EnTxt(card.en, size = 30.sp, weight = FontWeight.Bold, align = TextAlign.Center)
                     if (card.pos.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
                         Box(Modifier.clip(RoundedCornerShape(6.dp)).background(Gz.Sand2).padding(horizontal = 7.dp, vertical = 2.dp)) {
