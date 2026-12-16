@@ -125,17 +125,17 @@ fun renderCertificate(ctx: Context, badge: Badge, name: String, dateLabel: Strin
 
     stroke.color = GOLD
     stroke.strokeWidth = 4f
-    c.drawLine(cx - 190f, 580f, cx - 26f, 580f, stroke)
-    c.drawLine(cx + 26f, 580f, cx + 190f, 580f, stroke)
+    c.drawLine(cx - 190f, 614f, cx - 26f, 614f, stroke)
+    c.drawLine(cx + 26f, 614f, cx + 190f, 614f, stroke)
     val diamond = Path()
-    diamond.moveTo(cx, 566f)
-    diamond.lineTo(cx + 14f, 580f)
-    diamond.lineTo(cx, 594f)
-    diamond.lineTo(cx - 14f, 580f)
+    diamond.moveTo(cx, 600f)
+    diamond.lineTo(cx + 14f, 614f)
+    diamond.lineTo(cx, 628f)
+    diamond.lineTo(cx - 14f, 614f)
     diamond.close()
     c.drawPath(diamond, fill.apply { color = GOLD })
 
-    c.drawText("تُمنح هذه الشهادة إلى", cx, 670f, tp(34f, MUTED, reg))
+    c.drawText("تُمنح هذه الشهادة إلى", cx, 700f, tp(34f, MUTED, reg))
 
     val nm = name.trim().ifBlank { "متعلّم غزال" }
     var nameSize = 96f
@@ -144,18 +144,18 @@ fun renderCertificate(ctx: Context, badge: Badge, name: String, dateLabel: Strin
         nameSize -= 4f
         namePaint.textSize = nameSize
     }
-    c.drawText(nm, cx, 786f, namePaint)
+    c.drawText(nm, cx, 812f, namePaint)
 
     stroke.color = GOLD
     stroke.strokeWidth = 4f
-    c.drawLine(cx - 200f, 856f, cx + 200f, 856f, stroke)
+    c.drawLine(cx - 200f, 872f, cx + 200f, 872f, stroke)
 
-    c.drawText("لإنجازه", cx, 922f, tp(30f, MUTED, reg))
-    c.drawText(westernDigits(badge.title), cx, 1000f, tp(60f, GOLD_DARK, bold))
+    c.drawText("لإنجازه", cx, 936f, tp(30f, MUTED, reg))
+    c.drawText(westernDigits(badge.title), cx, 1010f, tp(60f, GOLD_DARK, bold))
 
     val descPaint = tp(34f, MUTED, reg)
     val descLines = wrap(descPaint, westernDigits(badge.desc), w - 340f)
-    var dy = 1062f
+    var dy = 1076f
     descLines.take(3).forEach { line ->
         c.drawText(line, cx, dy, descPaint)
         dy += 48f
@@ -175,7 +175,7 @@ fun renderCertificate(ctx: Context, badge: Badge, name: String, dateLabel: Strin
     c.drawText("التاريخ", w - 190f, 1236f, tp(26f, MUTED, reg, Paint.Align.RIGHT))
     c.drawText(dateLabel, w - 190f, 1286f, tp(36f, INK, bold, Paint.Align.RIGHT))
 
-    c.drawText("غزال · تعلّم الإنجليزي من الصفر", cx, 1400f, tp(26f, MUTED, reg))
+    c.drawText("غزال · تعلّم الإنجليزي من الصفر", cx, 1372f, tp(26f, MUTED, reg))
 
     return bmp
 }
