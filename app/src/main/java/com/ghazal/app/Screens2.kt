@@ -326,7 +326,7 @@ fun ReviewScreen(course: Course, store: Store, speak: (String) -> Unit) {
         Spacer(Modifier.height(14.dp))
 
         if (!typing) {
-            Box(Modifier.fillMaxWidth().height(286.dp)) {
+            Box(Modifier.fillMaxWidth().height(250.dp)) {
                 Column(
                     Modifier.fillMaxSize().clip(RoundedCornerShape(24.dp))
                         .background(
@@ -335,7 +335,7 @@ fun ReviewScreen(course: Course, store: Store, speak: (String) -> Unit) {
                         )
                         .border(1.dp, if (revealed) Color.Transparent else Gz.Line, RoundedCornerShape(24.dp))
                         .clickable { revealed = !revealed }
-                        .padding(horizontal = 22.dp, vertical = 26.dp),
+                        .padding(horizontal = 22.dp, vertical = 18.dp),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -361,7 +361,7 @@ fun ReviewScreen(course: Course, store: Store, speak: (String) -> Unit) {
                                 )
                             }
                         }
-                        Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.height(12.dp))
                         Txt("دوس على البطاقة تشوف المعنى", size = 11.sp, weight = FontWeight.Bold, color = Gz.Muted)
                     } else {
                         Txt(fmt(card.ar), size = 25.sp, weight = FontWeight.Bold, color = Color.White, align = TextAlign.Center, lineHeight = 38.sp)
