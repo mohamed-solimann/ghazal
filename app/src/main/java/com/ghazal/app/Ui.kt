@@ -271,7 +271,7 @@ fun WordRow(w: Word, onSpeak: () -> Unit) {
     ) {
         Speaker(32.dp, onSpeak)
         Spacer(Modifier.width(10.dp))
-        EnTxt(w.en, size = 15.sp, weight = FontWeight.Bold, mod = Modifier.weight(1f))
+        EnTxt(plain(w.en), size = 15.sp, weight = FontWeight.Bold, mod = Modifier.weight(1f))
         if (w.pos.isNotEmpty()) {
             Box(Modifier.clip(RoundedCornerShape(5.dp)).background(Gz.Sand2).padding(horizontal = 5.dp, vertical = 1.dp)) {
                 Txt(w.pos, size = 10.sp, weight = FontWeight.Bold, color = Gz.Muted)
@@ -341,7 +341,7 @@ fun BlockView(b: Block, speak: (String) -> Unit) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
-                        EnTxt(w.en, size = 15.sp, weight = FontWeight.Bold, lineHeight = 24.sp)
+                        EnTxt(plain(w.en), size = 15.sp, weight = FontWeight.Bold, lineHeight = 24.sp)
                         Spacer(Modifier.height(2.dp))
                         Txt(fmt(w.ar), size = 12.sp, color = Gz.Muted)
                     }
@@ -381,7 +381,7 @@ fun BlockView(b: Block, speak: (String) -> Unit) {
                         }
                         Spacer(Modifier.width(9.dp))
                         Column(Modifier.weight(1f)) {
-                            EnTxt(l.en, size = 14.sp, weight = FontWeight.Bold, lineHeight = 23.sp)
+                            EnTxt(plain(l.en), size = 14.sp, weight = FontWeight.Bold, lineHeight = 23.sp)
                             if (l.ar.isNotEmpty()) Txt(fmt(l.ar), size = 11.sp, color = Gz.Muted, lineHeight = 19.sp)
                         }
                         Spacer(Modifier.width(6.dp))
@@ -400,7 +400,7 @@ fun BlockView(b: Block, speak: (String) -> Unit) {
                 }
                 Spacer(Modifier.height(8.dp))
                 b.paras.forEach { p ->
-                    EnTxt(p, size = 15.sp, lineHeight = 27.sp, mod = Modifier.padding(bottom = 8.dp))
+                    EnTxt(plain(p), size = 15.sp, lineHeight = 27.sp, mod = Modifier.padding(bottom = 8.dp))
                 }
             }
         }
@@ -445,7 +445,7 @@ private fun ListenCard(b: Block.Listen, speak: (String) -> Unit) {
             Spacer(Modifier.height(12.dp))
             Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x2AFFFFFF)))
             Spacer(Modifier.height(10.dp))
-            EnTxt(b.en, size = 16.sp, weight = FontWeight.Bold, color = Color.White, lineHeight = 26.sp)
+            EnTxt(plain(b.en), size = 16.sp, weight = FontWeight.Bold, color = Color.White, lineHeight = 26.sp)
             Spacer(Modifier.height(3.dp))
             Txt(fmt(b.ar), size = 12.sp, color = Color(0xB3FFFFFF))
         }

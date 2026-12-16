@@ -101,7 +101,7 @@ fun QuizScreen(
                             MixedText(q.q, size = 13.sp, lineHeight = 21.sp)
                             if (!ok) {
                                 Spacer(Modifier.height(2.dp))
-                                Txt("الإجابة الصح: ${q.opts[q.a]}", size = 11.sp, color = Gz.Muted)
+                                Txt("الإجابة الصح: ${plain(q.opts[q.a])}", size = 11.sp, color = Gz.Muted)
                             }
                         }
                     }
@@ -187,7 +187,7 @@ fun QuizScreen(
                             )
                         }
                         Spacer(Modifier.width(11.dp))
-                        EnTxt(opt, size = 15.sp, weight = FontWeight.Bold, mod = Modifier.weight(1f))
+                        EnTxt(plain(opt), size = 15.sp, weight = FontWeight.Bold, mod = Modifier.weight(1f))
                     }
                 }
                 if (picked >= 0) {
@@ -338,7 +338,7 @@ fun ReviewScreen(course: Course, store: Store, speak: (String) -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 if (!revealed) {
-                    EnTxt(card.en, size = 30.sp, weight = FontWeight.Bold, align = TextAlign.Center)
+                    EnTxt(plain(card.en), size = 30.sp, weight = FontWeight.Bold, align = TextAlign.Center)
                     if (card.pos.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
                         Box(Modifier.clip(RoundedCornerShape(6.dp)).background(Gz.Sand2).padding(horizontal = 7.dp, vertical = 2.dp)) {

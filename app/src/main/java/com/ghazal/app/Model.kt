@@ -93,6 +93,14 @@ data class Seg(val latin: Boolean, val text: String)
 
 private val LATIN_SEG = Regex("[A-Za-z0-9][A-Za-z0-9 _.,'\"?!;:()/&+\\-]*")
 
+/** markup-free plain text, for fields that are rendered as one run */
+fun plain(raw: String): String {
+    var s = raw.replace("<br>", "\n").replace("<br/>", "\n").replace("<br />", "\n")
+    s = TAGS.replace(s, "")
+    return s.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+        .replace("&quot;", "\"").replace("&#39;", "'")
+}
+
 fun segments(raw: String): List<Seg> {
     var s = raw.replace("<br>", "\n").replace("<br/>", "\n").replace("<br />", "\n")
     s = TAGS.replace(s, "")
