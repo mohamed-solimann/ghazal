@@ -51,23 +51,56 @@ jobs:
           script: |
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             mkdir -p shots
-            shoot () {
-              adb shell am force-stop com.ghazal.app
-              sleep 1
-              adb shell am start -n com.ghazal.app/.MainActivity $2
-              sleep 8
-              adb exec-out screencap -p > shots/$1.png
-            }
-            shoot home "--es screen home"
-            shoot levels "--es screen levels"
-            shoot lesson "--es screen lesson"
-            shoot vocab "--es screen lesson --es lesson u1l3 --ei step 2"
-            shoot ex "--es screen lesson --es lesson u1l3 --ei step 4"
-            shoot quiz "--es screen quiz"
-            shoot review "--es screen review"
-            shoot profile "--es screen profile"
-            shoot words "--es screen words"
-            shoot cert "--es screen cert --es cert words50"
+            adb shell am force-stop com.ghazal.app
+            sleep 1
+            adb shell am start -n com.ghazal.app/.MainActivity --es screen home
+            sleep 8
+            adb exec-out screencap -p > shots/home.png
+            adb shell am force-stop com.ghazal.app
+            sleep 1
+            adb shell am start -n com.ghazal.app/.MainActivity --es screen levels
+            sleep 8
+            adb exec-out screencap -p > shots/levels.png
+            adb shell am force-stop com.ghazal.app
+            sleep 1
+            adb shell am start -n com.ghazal.app/.MainActivity --es screen lesson
+            sleep 8
+            adb exec-out screencap -p > shots/lesson.png
+            adb shell am force-stop com.ghazal.app
+            sleep 1
+            adb shell am start -n com.ghazal.app/.MainActivity --es screen lesson --es lesson u1l3 --ei step 2
+            sleep 8
+            adb exec-out screencap -p > shots/vocab.png
+            adb shell am force-stop com.ghazal.app
+            sleep 1
+            adb shell am start -n com.ghazal.app/.MainActivity --es screen lesson --es lesson u1l3 --ei step 4
+            sleep 8
+            adb exec-out screencap -p > shots/ex.png
+            adb shell am force-stop com.ghazal.app
+            sleep 1
+            adb shell am start -n com.ghazal.app/.MainActivity --es screen quiz
+            sleep 8
+            adb exec-out screencap -p > shots/quiz.png
+            adb shell am force-stop com.ghazal.app
+            sleep 1
+            adb shell am start -n com.ghazal.app/.MainActivity --es screen review
+            sleep 8
+            adb exec-out screencap -p > shots/review.png
+            adb shell am force-stop com.ghazal.app
+            sleep 1
+            adb shell am start -n com.ghazal.app/.MainActivity --es screen profile
+            sleep 8
+            adb exec-out screencap -p > shots/profile.png
+            adb shell am force-stop com.ghazal.app
+            sleep 1
+            adb shell am start -n com.ghazal.app/.MainActivity --es screen words
+            sleep 8
+            adb exec-out screencap -p > shots/words.png
+            adb shell am force-stop com.ghazal.app
+            sleep 1
+            adb shell am start -n com.ghazal.app/.MainActivity --es screen cert --es cert words50
+            sleep 8
+            adb exec-out screencap -p > shots/cert.png
             ls -la shots
 
       - uses: actions/upload-artifact@v4
