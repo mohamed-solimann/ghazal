@@ -289,7 +289,7 @@ fun BlockView(b: Block, speak: (String) -> Unit) {
             Spacer(Modifier.height(14.dp))
             GCard(pad = 15.dp, radius = 16.dp, bg = if (b.lead) Gz.TealLight else Gz.Card,
                 borderColor = if (b.lead) Color(0xFFCFE5DF) else Gz.Line) {
-                MixedText(b.text, size = 14.sp, color = if (b.lead) Gz.TealDark else Gz.Ink2, lineHeight = 26.sp)
+                Txt(fmt(b.text), size = 14.sp, color = if (b.lead) Gz.TealDark else Gz.Ink2, lineHeight = 26.sp)
             }
         }
         is Block.Rule -> {
@@ -300,7 +300,7 @@ fun BlockView(b: Block, speak: (String) -> Unit) {
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) { Txt("القاعدة", size = 11.sp, weight = FontWeight.Bold, color = Gz.Gold) }
                 Spacer(Modifier.height(8.dp))
-                MixedText(b.text, size = 14.sp, color = Gz.Ink2, lineHeight = 26.sp)
+                Txt(fmt(b.text), size = 14.sp, color = Gz.Ink2, lineHeight = 26.sp)
             }
         }
         is Block.Note -> {
@@ -311,7 +311,7 @@ fun BlockView(b: Block, speak: (String) -> Unit) {
             ) {
                 Box(Modifier.width(3.dp).height(40.dp).clip(RoundedCornerShape(3.dp)).background(Gz.Gold))
                 Spacer(Modifier.width(10.dp))
-                Box(Modifier.weight(1f)) { MixedText(b.text, size = 13.sp, color = Color(0xFF6E5320), lineHeight = 23.sp) }
+                Txt(fmt(b.text), size = 13.sp, color = Color(0xFF6E5320), lineHeight = 23.sp, mod = Modifier.weight(1f))
             }
         }
         is Block.Table -> {
