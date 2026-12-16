@@ -18,6 +18,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -131,7 +135,7 @@ fun HomeScreen(
                 Box(
                     Modifier.size(38.dp).clip(RoundedCornerShape(11.dp)).background(Gz.TealLight),
                     contentAlignment = Alignment.Center
-                ) { Txt("◎", size = 17.sp, weight = FontWeight.Bold, color = Gz.TealDark) }
+                ) { VIcon(Icons.Filled.Star, Gz.TealDark, 19.dp) }
             }
             Spacer(Modifier.height(12.dp))
             Bar(goalPct, height = 8.dp)
@@ -143,9 +147,10 @@ fun HomeScreen(
         }
 
         SectionHead("وحدات A1") {
-            Row(Modifier.clickable { onLevels() }) {
+            Row(Modifier.clickable { onLevels() }, verticalAlignment = Alignment.CenterVertically) {
                 Txt("كل المستويات", size = 12.sp, weight = FontWeight.Bold, color = Gz.Teal)
-                Txt(" ‹", size = 12.sp, weight = FontWeight.Bold, color = Gz.Teal)
+                Spacer(Modifier.width(3.dp))
+                VIcon(Icons.AutoMirrored.Filled.KeyboardArrowRight, Gz.Teal, 16.dp)
             }
         }
         course.a1.units.take(3).forEach { u ->
@@ -177,8 +182,8 @@ fun UnitRow(u: CourseUnit, store: Store, onClick: () -> Unit) {
                 .background(if (p >= 1f) Gz.GoldLight else Gz.TealLight),
             contentAlignment = Alignment.Center
         ) {
-            Txt(if (p >= 1f) "✓" else "${u.num}", size = 15.sp, weight = FontWeight.Bold,
-                color = if (p >= 1f) Color(0xFF8A6420) else Gz.TealDark)
+            if (p >= 1f) VIcon(Icons.Filled.Check, Color(0xFF8A6420), 20.dp)
+            else Txt("${u.num}", size = 15.sp, weight = FontWeight.Bold, color = Gz.TealDark)
         }
         Spacer(Modifier.width(13.dp))
         Column(Modifier.weight(1f)) {
@@ -268,11 +273,7 @@ fun UnitScreen(unit: CourseUnit, store: Store, onBack: () -> Unit, onOpenLesson:
     val done = unit.lessons.count { store.lessonDone(it.id) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(Gz.Card)
-                    .border(1.dp, Gz.Line, RoundedCornerShape(12.dp)).clickable { onBack() },
-                contentAlignment = Alignment.Center
-            ) { Txt("›", size = 20.sp, weight = FontWeight.Bold) }
+            BackButton { onBack() }
             Spacer(Modifier.weight(1f))
             Txt("A1 · الوحدة ${unit.num}", size = 11.sp, weight = FontWeight.Bold, color = Gz.Muted)
             Spacer(Modifier.weight(1f))
@@ -322,8 +323,8 @@ fun LessonRow(l: Lesson, store: Store, onClick: () -> Unit) {
                 .background(if (rec?.done == true) Gz.GreenLight else Gz.Sand2),
             contentAlignment = Alignment.Center
         ) {
-            Txt(if (rec?.done == true) "✓" else "‹", size = 12.sp, weight = FontWeight.Bold,
-                color = if (rec?.done == true) Gz.Green else Gz.Muted)
+            if (rec?.done == true) VIcon(Icons.Filled.Check, Gz.Green, 15.dp)
+            else VIcon(Icons.AutoMirrored.Filled.KeyboardArrowRight, Gz.Muted, 17.dp)
         }
     }
 }
@@ -348,11 +349,7 @@ fun LessonScreen(
     val n = lesson.blocks.size
     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(Gz.Card)
-                    .border(1.dp, Gz.Line, RoundedCornerShape(12.dp)).clickable { onBack() },
-                contentAlignment = Alignment.Center
-            ) { Txt("›", size = 20.sp, weight = FontWeight.Bold) }
+            BackButton { onBack() }
             Spacer(Modifier.width(12.dp))
             Box(Modifier.weight(1f)) { Bar((step + 1).toFloat() / n.toFloat(), height = 6.dp) }
             Spacer(Modifier.width(10.dp))

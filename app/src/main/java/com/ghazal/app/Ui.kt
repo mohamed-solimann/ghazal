@@ -18,6 +18,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -61,6 +72,20 @@ fun Txt(
         lineHeight = lineHeight,
         style = TextStyle(fontFamily = Cairo, fontSize = size)
     )
+}
+
+@Composable
+fun VIcon(image: ImageVector, tint: Color = Gz.Ink, size: Dp = 22.dp) {
+    Icon(imageVector = image, contentDescription = null, tint = tint, modifier = Modifier.size(size))
+}
+
+@Composable
+fun BackButton(onClick: () -> Unit) {
+    Box(
+        Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(Gz.Card)
+            .border(1.dp, Gz.Line, RoundedCornerShape(12.dp)).clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) { VIcon(Icons.AutoMirrored.Filled.ArrowBack, Gz.Ink, 20.dp) }
 }
 
 @Composable
@@ -173,7 +198,7 @@ fun BrandRow(streak: Int, xp: Int) {
             Txt("غزال", size = 19.sp, weight = FontWeight.Bold)
             Txt("Ghazal · English", size = 11.sp, weight = FontWeight.Bold, color = Gz.Muted)
         }
-        Chip("🔥 $streak", bg = Gz.GoldLight, fg = Color(0xFF9A5B12), border = Color(0xFFF0E0BF))
+        Chip("$streak يوم", bg = Gz.GoldLight, fg = Color(0xFF9A5B12), border = Color(0xFFF0E0BF))
         Spacer(Modifier.width(6.dp))
         Chip("$xp XP", bg = Gz.TealLight, fg = Gz.TealDark, border = Color(0xFFCFE5DF))
     }

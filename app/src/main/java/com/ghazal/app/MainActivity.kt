@@ -5,6 +5,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -114,9 +123,10 @@ fun AppRoot(course: Course, store: Store, tts: TtsEngine, startScreen: String = 
         }
     }
 
+    val showNav = route !is Route.LessonR && route !is Route.QuizR
     Box(Modifier.fillMaxSize().background(Gz.Sand)) {
         Column(Modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f)) {
+            Box(Modifier.weight(1f).padding(bottom = if (showNav) 78.dp else 0.dp)) {
                 when (val r = route) {
                     is Route.Home -> HomeScreen(
                         course = course,
@@ -169,12 +179,14 @@ fun AppRoot(course: Course, store: Store, tts: TtsEngine, startScreen: String = 
                         onReset = { route = Route.Home })
                 }
             }
-            if (route !is Route.LessonR && route !is Route.QuizR) {
+        }
+        if (showNav) {
+            Box(Modifier.fillMaxSize().padding(bottom = 10.dp), contentAlignment = Alignment.BottomCenter) {
                 BottomNav(route) { route = it }
             }
         }
         toast?.let { msg ->
-            Box(Modifier.fillMaxSize().padding(bottom = 90.dp), contentAlignment = Alignment.BottomCenter) {
+            Box(Modifier.fillMaxSize().padding(bottom = 104.dp), contentAlignment = Alignment.BottomCenter) {
                 Box(
                     Modifier.clip(RoundedCornerShape(50)).background(Gz.Ink)
                         .padding(horizontal = 18.dp, vertical = 10.dp)
@@ -187,36 +199,44 @@ fun AppRoot(course: Course, store: Store, tts: TtsEngine, startScreen: String = 
 @Composable
 fun BottomNav(route: Route, onSelect: (Route) -> Unit) {
     val items = listOf(
-        Triple("الرئيسية", "◉", Route.Home),
-        Triple("المستويات", "▤", Route.Levels),
-        Triple("المراجعة", "▭", Route.Review),
-        Triple("حسابي", "☺", Route.Profile)
+        Triple("الرئيسية", Icons.Filled.Home, Route.Home),
+        Triple("المستويات", Icons.Filled.List, Route.Levels),
+        Triple("المراجعة", Icons.Filled.Refresh, Route.Review),
+        Triple("حسابي", Icons.Filled.Person, Route.Profile)
     )
-    Column(Modifier.fillMaxWidth().background(Color.White)) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Gz.Line))
-        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-            items.forEach { (label, mark, target) ->
-                val active = when (target) {
-                    is Route.Home -> route is Route.Home
-                    is Route.Levels -> route is Route.Levels || route is Route.UnitR
-                    is Route.Review -> route is Route.Review
-                    is Route.Profile -> route is Route.Profile
-                    else -> false
-                }
-                Column(
-                    Modifier.weight(1f).clickable { onSelect(target) }.padding(vertical = 4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Txt(mark, size = 17.sp, weight = FontWeight.Bold,
-                        color = if (active) Gz.TealDark else Gz.Muted, align = TextAlign.Center)
-                    Spacer(Modifier.height(2.dp))
-                    Txt(label, size = 10.sp, weight = FontWeight.Bold,
-                        color = if (active) Gz.TealDark else Gz.Muted, align = TextAlign.Center)
-                    Spacer(Modifier.height(2.dp))
-                    Box(
-                        Modifier.size(4.dp).clip(CircleShape)
-                            .background(if (active) Gz.Teal else Color.Transparent)
-                    )
+    Row(
+        Modifier.padding(horizontal = 22.dp).fillMaxWidth()
+            .shadow(20.dp, RoundedCornerShape(30.dp))
+            .clip(RoundedCornerShape(30.dp))
+            .background(Color.White)
+            .border(1.dp, Gz.Line, RoundedCornerShape(30.dp))
+            .padding(horizontal = 7.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        items.forEach { (label, icon, target) ->
+            val active = when (target) {
+                is Route.Home -> route is Route.Home
+                is Route.Levels -> route is Route.Levels || route is Route.UnitR
+                is Route.Review -> route is Route.Review
+                is Route.Profile -> route is Route.Profile
+                else -> false
+            }
+            Row(
+                Modifier.weight(1f).clip(RoundedCornerShape(24.dp))
+                    .background(if (active) Gz.TealLight else Color.Transparent)
+                    .clickable { onSelect(target) }
+                    .padding(vertical = 9.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    icon, contentDescription = label,
+                    tint = if (active) Gz.TealDark else Gz.Muted,
+                    modifier = Modifier.size(21.dp)
+                )
+                if (active) {
+                    Spacer(Modifier.width(6.dp))
+                    Txt(label, size = 11.sp, weight = FontWeight.Bold, color = Gz.TealDark, maxLines = 1)
                 }
             }
         }

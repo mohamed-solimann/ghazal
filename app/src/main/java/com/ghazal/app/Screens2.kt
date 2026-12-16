@@ -122,11 +122,7 @@ fun QuizScreen(
 
     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(Gz.Card)
-                    .border(1.dp, Gz.Line, RoundedCornerShape(12.dp)).clickable { onBackToLesson() },
-                contentAlignment = Alignment.Center
-            ) { Txt("›", size = 20.sp, weight = FontWeight.Bold) }
+            BackButton { onBackToLesson() }
             Spacer(Modifier.width(12.dp))
             Box(Modifier.weight(1f)) { Bar(idx.toFloat() / total.toFloat(), height = 6.dp) }
             Spacer(Modifier.width(10.dp))

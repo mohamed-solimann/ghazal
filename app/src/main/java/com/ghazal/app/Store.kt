@@ -66,7 +66,7 @@ data class Badge(val id: String, val title: String, val desc: String, val mark: 
 val BADGES = listOf(
     Badge("first", "أول خطوة", "خلصت أول درس", "1"),
     Badge("ten", "عشرة دروس", "خلصت ١٠ دروس", "10"),
-    Badge("unit1", "وحدة كاملة", "خلصت وحدة كاملة", "★"),
+    Badge("unit1", "وحدة كاملة", "خلصت وحدة كاملة", "وحدة"),
     Badge("words50", "٥٠ كلمة", "حفظت ٥٠ كلمة", "50"),
     Badge("words150", "١٥٠ كلمة", "حفظت ١٥٠ كلمة", "150"),
     Badge("streak3", "٣ أيام", "٣ أيام متصلة", "3"),
