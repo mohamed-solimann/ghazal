@@ -88,6 +88,27 @@ fun fmt(raw: String): String {
 
 fun JSONArray.strings(): List<String> = (0 until length()).map { optString(it, "") }
 
+/** one piece of a mixed sentence: english pieces must be laid out ltr on their own */
+data class Seg(val latin: Boolean, val text: String)
+
+private val LATIN_SEG = Regex("[A-Za-z0-9][A-Za-z0-9 _.,'\"?!;:()/&+\\-]*")
+
+fun segments(raw: String): List<Seg> {
+    var s = raw.replace("<br>", "\n").replace("<br/>", "\n").replace("<br />", "\n")
+    s = TAGS.replace(s, "")
+    s = s.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+        .replace("&quot;", "\"").replace("&#39;", "'")
+    val out = mutableListOf<Seg>()
+    var last = 0
+    for (m in LATIN_SEG.findAll(s)) {
+        if (m.range.first > last) out.add(Seg(false, s.substring(last, m.range.first)))
+        out.add(Seg(true, m.value))
+        last = m.range.last + 1
+    }
+    if (last < s.length) out.add(Seg(false, s.substring(last)))
+    return out
+}
+
 object CourseRepo {
     fun load(ctx: Context): Course {
         val raw = ctx.assets.open("course.json").bufferedReader().use { it.readText() }

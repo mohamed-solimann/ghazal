@@ -98,10 +98,10 @@ fun QuizScreen(
                             color = if (ok) Gz.Green else Gz.Red)
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
-                            Txt(fmt(q.q), size = 13.sp, lineHeight = 21.sp)
+                            MixedText(q.q, size = 13.sp, lineHeight = 21.sp)
                             if (!ok) {
                                 Spacer(Modifier.height(2.dp))
-                                Txt("الإجابة الصح: ${fmt(q.opts[q.a])}", size = 11.sp, color = Gz.Muted)
+                                Txt("الإجابة الصح: ${q.opts[q.a]}", size = 11.sp, color = Gz.Muted)
                             }
                         }
                     }
@@ -133,7 +133,7 @@ fun QuizScreen(
             Txt("اختبار · ${fmt(lesson.title)}", size = 11.sp, weight = FontWeight.Bold, color = Gz.Muted)
             Spacer(Modifier.height(10.dp))
             GCard(pad = 18.dp, radius = 20.dp) {
-                Txt(fmt(q.q), size = 17.sp, weight = FontWeight.Bold, lineHeight = 28.sp)
+                MixedText(q.q, size = 17.sp, weight = FontWeight.Bold, lineHeight = 28.sp)
                 Spacer(Modifier.height(14.dp))
                 q.opts.forEachIndexed { i, opt ->
                     val answered = picked >= 0
@@ -196,8 +196,8 @@ fun QuizScreen(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
                             .background(if (picked == q.a) Gz.GreenLight else Gz.RedLight).padding(13.dp)
                     ) {
-                        Txt(
-                            (if (picked == q.a) "صح — " else "مش صح — ") + fmt(q.why),
+                        MixedText(
+                            (if (picked == q.a) "صح — " else "مش صح — ") + q.why,
                             size = 12.sp, lineHeight = 21.sp,
                             color = if (picked == q.a) Color(0xFF175E3C) else Color(0xFF8E2C24)
                         )

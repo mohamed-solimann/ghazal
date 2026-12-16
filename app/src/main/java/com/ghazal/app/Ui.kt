@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -98,6 +100,28 @@ fun EnTxt(
         lineHeight = lineHeight,
         style = TextStyle(fontFamily = Cairo, fontSize = size, textDirection = TextDirection.Ltr)
     )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun MixedText(
+    raw: String,
+    size: TextUnit = 14.sp,
+    color: Color = Gz.Ink,
+    weight: FontWeight = FontWeight.Normal,
+    lineHeight: TextUnit = (size.value * 1.6f).sp,
+    mod: Modifier = Modifier
+) {
+    val parts = androidx.compose.runtime.remember(raw) { segments(raw) }
+    FlowRow(mod.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+        parts.forEach { seg ->
+            if (seg.latin) {
+                EnTxt(seg.text, size = size, weight = weight, color = color, lineHeight = lineHeight)
+            } else {
+                Txt(seg.text, size = size, weight = weight, color = color, lineHeight = lineHeight)
+            }
+        }
+    }
 }
 
 @Composable
@@ -265,7 +289,7 @@ fun BlockView(b: Block, speak: (String) -> Unit) {
             Spacer(Modifier.height(14.dp))
             GCard(pad = 15.dp, radius = 16.dp, bg = if (b.lead) Gz.TealLight else Gz.Card,
                 borderColor = if (b.lead) Color(0xFFCFE5DF) else Gz.Line) {
-                Txt(fmt(b.text), size = 14.sp, color = if (b.lead) Gz.TealDark else Gz.Ink2, lineHeight = 26.sp)
+                MixedText(b.text, size = 14.sp, color = if (b.lead) Gz.TealDark else Gz.Ink2, lineHeight = 26.sp)
             }
         }
         is Block.Rule -> {
@@ -276,7 +300,7 @@ fun BlockView(b: Block, speak: (String) -> Unit) {
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) { Txt("القاعدة", size = 11.sp, weight = FontWeight.Bold, color = Gz.Gold) }
                 Spacer(Modifier.height(8.dp))
-                Txt(fmt(b.text), size = 14.sp, color = Gz.Ink2, lineHeight = 26.sp)
+                MixedText(b.text, size = 14.sp, color = Gz.Ink2, lineHeight = 26.sp)
             }
         }
         is Block.Note -> {
@@ -287,7 +311,7 @@ fun BlockView(b: Block, speak: (String) -> Unit) {
             ) {
                 Box(Modifier.width(3.dp).height(40.dp).clip(RoundedCornerShape(3.dp)).background(Gz.Gold))
                 Spacer(Modifier.width(10.dp))
-                Txt(fmt(b.text), size = 13.sp, color = Color(0xFF6E5320), lineHeight = 23.sp, mod = Modifier.weight(1f))
+                Box(Modifier.weight(1f)) { MixedText(b.text, size = 13.sp, color = Color(0xFF6E5320), lineHeight = 23.sp) }
             }
         }
         is Block.Table -> {

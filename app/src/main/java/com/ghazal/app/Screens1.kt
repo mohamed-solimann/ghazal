@@ -93,7 +93,7 @@ fun StatTile(value: String, label: String, mod: Modifier = Modifier) {
         mod.clip(RoundedCornerShape(14.dp)).background(Gz.Card).border(1.dp, Gz.Line, RoundedCornerShape(14.dp))
             .padding(horizontal = 11.dp, vertical = 11.dp)
     ) {
-        Txt(value, size = 17.sp, weight = FontWeight.Bold)
+        EnTxt(value, size = 17.sp, weight = FontWeight.Bold)
         Spacer(Modifier.height(2.dp))
         Txt(label, size = 10.sp, weight = FontWeight.Bold, color = Gz.Muted, lineHeight = 15.sp)
     }
@@ -116,7 +116,7 @@ fun HomeScreen(
         val goalPct = (store.todayXp().toFloat() / store.state.goal.toFloat()).coerceIn(0f, 1f)
         SectionHead("خطة النهارده") {
             Box(Modifier.clip(RoundedCornerShape(50)).background(Gz.TealLight).padding(horizontal = 10.dp, vertical = 4.dp)) {
-                Txt("${store.todayXp()} / ${store.state.goal} XP", size = 11.sp, weight = FontWeight.Bold, color = Gz.TealDark)
+                EnTxt("${store.todayXp()} / ${store.state.goal} XP", size = 11.sp, weight = FontWeight.Bold, color = Gz.TealDark)
             }
         }
         GCard(pad = 16.dp) {
@@ -275,7 +275,7 @@ fun UnitScreen(unit: CourseUnit, store: Store, onBack: () -> Unit, onOpenLesson:
         Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             BackButton { onBack() }
             Spacer(Modifier.weight(1f))
-            Txt("A1 · الوحدة ${unit.num}", size = 11.sp, weight = FontWeight.Bold, color = Gz.Muted)
+            Txt("الوحدة ${unit.num} · A1", size = 11.sp, weight = FontWeight.Bold, color = Gz.Muted)
             Spacer(Modifier.weight(1f))
             Chip("$done/${unit.lessons.size}", bg = Gz.TealLight, fg = Gz.TealDark, border = Color(0xFFCFE5DF))
         }
