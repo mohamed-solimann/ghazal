@@ -36,6 +36,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Calendar
@@ -80,7 +81,7 @@ fun QuizScreen(
             Txt(msg, size = 20.sp, weight = FontWeight.Bold, align = TextAlign.Center, mod = Modifier.fillMaxWidth())
             Spacer(Modifier.height(4.dp))
             Txt(
-                fmt(lesson.title) + " · " + (if (score >= 60) "الدرس اتحفظ في تقدّمك" else "النتيجة أقل من ٦٠٪، خدها من الأول"),
+                fmt(lesson.title) + " · " + (if (score >= 60) "الدرس اتحفظ في تقدّمك" else "النتيجة أقل من 60%، خدها من الأول"),
                 size = 12.sp, color = Gz.Muted, align = TextAlign.Center, mod = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(12.dp))
@@ -466,10 +467,19 @@ private fun RateButton(label: String, sub: String, bg: Color, fg: Color, mod: Mo
 /* ================= PROFILE ================= */
 
 @Composable
-fun ProfileScreen(course: Course, store: Store, onLevels: () -> Unit, onReset: () -> Unit) {
+fun ProfileScreen(
+    course: Course,
+    store: Store,
+    onLevels: () -> Unit,
+    onOpenCert: (String) -> Unit,
+    onOpenWords: () -> Unit,
+    onReset: () -> Unit
+) {
     var confirmReset by remember { mutableStateOf(false) }
+    var nameDraft by remember { mutableStateOf(store.state.name) }
     val pct = store.courseProgress(course)
     val done = course.allLessons().count { store.lessonDone(it.id) }
+    val initial = store.state.name.trim().take(1).ifBlank { "م" }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         Spacer(Modifier.height(14.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -477,7 +487,7 @@ fun ProfileScreen(course: Course, store: Store, onLevels: () -> Unit, onReset: (
                 Modifier.size(38.dp).clip(RoundedCornerShape(12.dp))
                     .background(Brush.linearGradient(listOf(Color(0xFF12796A), Gz.TealDark))),
                 contentAlignment = Alignment.Center
-            ) { Txt("م", size = 17.sp, weight = FontWeight.Bold, color = Color.White) }
+            ) { Txt(initial, size = 17.sp, weight = FontWeight.Bold, color = Color.White) }
             Spacer(Modifier.width(10.dp))
             Column {
                 Txt("حسابي", size = 18.sp, weight = FontWeight.Bold)
@@ -493,10 +503,10 @@ fun ProfileScreen(course: Course, store: Store, onLevels: () -> Unit, onReset: (
                 Box(
                     Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(Color(0x29FFFFFF)),
                     contentAlignment = Alignment.Center
-                ) { Txt("م", size = 20.sp, weight = FontWeight.Bold, color = Color.White) }
+                ) { Txt(initial, size = 20.sp, weight = FontWeight.Bold, color = Color.White) }
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Txt("محمد", size = 18.sp, weight = FontWeight.Bold, color = Color.White)
+                    Txt(store.state.name.ifBlank { "محمد" }, size = 18.sp, weight = FontWeight.Bold, color = Color.White)
                     Txt("مستوى A1 · ${if (pct >= 1f) "خلّصت A1" else "شغّال"}", size = 11.sp, color = Color(0xCCFFFFFF))
                 }
             }
@@ -556,7 +566,9 @@ fun ProfileScreen(course: Course, store: Store, onLevels: () -> Unit, onReset: (
                     val on = store.state.badges.contains(b.id)
                     Row(
                         Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(Gz.Card)
-                            .border(1.dp, Gz.Line, RoundedCornerShape(14.dp)).padding(11.dp),
+                            .border(1.dp, Gz.Line, RoundedCornerShape(14.dp))
+                            .clickable { if (on) onOpenCert(b.id) }
+                            .padding(11.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
@@ -571,6 +583,10 @@ fun ProfileScreen(course: Course, store: Store, onLevels: () -> Unit, onReset: (
                         Column {
                             Txt(b.title, size = 12.sp, weight = FontWeight.Bold, color = if (on) Gz.Ink else Gz.Muted)
                             Txt(b.desc, size = 9.sp, color = Gz.Muted, lineHeight = 14.sp)
+                            if (on) {
+                                Spacer(Modifier.height(3.dp))
+                                Txt("شوف الشهادة", size = 9.sp, weight = FontWeight.Bold, color = Gz.Teal)
+                            }
                         }
                     }
                     if (i == 0) Spacer(Modifier.width(9.dp))
@@ -578,6 +594,37 @@ fun ProfileScreen(course: Course, store: Store, onLevels: () -> Unit, onReset: (
             }
         }
         SectionHead("إعدادات")
+        GCard(pad = 14.dp) {
+            Txt("الاسم على الشهادات", size = 13.sp, weight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Box(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Gz.Sand)
+                    .padding(horizontal = 12.dp, vertical = 11.dp)
+            ) {
+                if (nameDraft.isEmpty()) Txt("اكتب اسمك", size = 13.sp, color = Gz.Muted)
+                BasicTextField(
+                    value = nameDraft,
+                    onValueChange = { nameDraft = it; store.setName(it) },
+                    singleLine = true,
+                    textStyle = TextStyle(
+                        fontFamily = Cairo, fontSize = 13.sp, color = Gz.Ink,
+                        fontWeight = FontWeight.Bold, textDirection = TextDirection.Rtl
+                    ),
+                    cursorBrush = SolidColor(Gz.Teal),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+        Spacer(Modifier.height(9.dp))
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Gz.Card)
+                .border(1.dp, Gz.Line, RoundedCornerShape(14.dp)).clickable { onOpenWords() }.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Txt("كلماتي", size = 13.sp, weight = FontWeight.Bold, mod = Modifier.weight(1f))
+            Txt("${store.savedWords().size} كلمة محفوظة", size = 10.sp, color = Gz.Muted)
+        }
+        Spacer(Modifier.height(9.dp))
         GCard(pad = 14.dp) {
             Txt("هدف النهارده", size = 13.sp, weight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))

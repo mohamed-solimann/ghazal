@@ -1,7 +1,10 @@
 package com.ghazal.app
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -24,21 +27,29 @@ data class Card(
 
 data class LessonRec(var done: Boolean = false, var best: Int = 0, var attempts: Int = 0)
 
+data class SavedWord(val en: String, val ar: String, val pos: String = "", val added: Long = 0L)
+
 class AppState {
     var xp: Int = 0
     var streak: Int = 0
     var best: Int = 0
     var goal: Int = 50
     var lastDay: String = ""
+    var name: String = "محمد"
+    var speakMeaning: Boolean = false
     val days: MutableMap<String, Int> = mutableMapOf()
     val lessons: MutableMap<String, LessonRec> = mutableMapOf()
     val cards: MutableMap<String, Card> = mutableMapOf()
     val badges: MutableSet<String> = mutableSetOf()
+    val badgeDates: MutableMap<String, Long> = mutableMapOf()
+    val saved: MutableMap<String, SavedWord> = mutableMapOf()
 
     fun bump(): AppState {
         val n = AppState()
         n.xp = xp; n.streak = streak; n.best = best; n.goal = goal; n.lastDay = lastDay
+        n.name = name; n.speakMeaning = speakMeaning
         n.days.putAll(days); n.lessons.putAll(lessons); n.cards.putAll(cards); n.badges.addAll(badges)
+        n.badgeDates.putAll(badgeDates); n.saved.putAll(saved)
         return n
     }
 }
@@ -65,14 +76,14 @@ data class Badge(val id: String, val title: String, val desc: String, val mark: 
 
 val BADGES = listOf(
     Badge("first", "أول خطوة", "خلصت أول درس", "1"),
-    Badge("ten", "عشرة دروس", "خلصت ١٠ دروس", "10"),
+    Badge("ten", "10 دروس", "خلصت 10 دروس", "10"),
     Badge("unit1", "وحدة كاملة", "خلصت وحدة كاملة", "وحدة"),
-    Badge("words50", "٥٠ كلمة", "حفظت ٥٠ كلمة", "50"),
-    Badge("words150", "١٥٠ كلمة", "حفظت ١٥٠ كلمة", "150"),
-    Badge("streak3", "٣ أيام", "٣ أيام متصلة", "3"),
-    Badge("streak7", "أسبوع", "٧ أيام متصلة", "7"),
-    Badge("perfect", "علامة كاملة", "١٠٠٪ في اختبار", "100"),
-    Badge("xp500", "٥٠٠ نقطة", "جمعت ٥٠٠ نقطة", "500"),
+    Badge("words50", "50 كلمة", "حفظت 50 كلمة", "50"),
+    Badge("words150", "150 كلمة", "حفظت 150 كلمة", "150"),
+    Badge("streak3", "3 أيام", "3 أيام متصلة", "3"),
+    Badge("streak7", "أسبوع", "7 أيام متصلة", "7"),
+    Badge("perfect", "علامة كاملة", "100% في اختبار", "100"),
+    Badge("xp500", "500 نقطة", "جمعت 500 نقطة", "500"),
     Badge("a1", "A1 كامل", "خلصت مستوى A1", "A1")
 )
 
@@ -99,6 +110,8 @@ class Store(private val ctx: Context) {
             s.best = o.optInt("best", 0)
             s.goal = o.optInt("goal", 50)
             s.lastDay = o.optString("lastDay", "")
+            s.name = o.optString("name", "محمد").ifBlank { "محمد" }
+            s.speakMeaning = o.optBoolean("speakMeaning", false)
             o.optJSONObject("days")?.let { d ->
                 d.keys().forEach { k -> s.days[k] = d.optInt(k, 0) }
             }
@@ -120,6 +133,15 @@ class Store(private val ctx: Context) {
             o.optJSONArray("badges")?.let { a ->
                 for (i in 0 until a.length()) s.badges.add(a.getString(i))
             }
+            o.optJSONObject("badgeDates")?.let { d ->
+                d.keys().forEach { k -> s.badgeDates[k] = d.optLong(k, 0L) }
+            }
+            o.optJSONObject("saved")?.let { d ->
+                d.keys().forEach { k ->
+                    val w = d.getJSONObject(k)
+                    s.saved[k] = SavedWord(w.optString("en"), w.optString("ar"), w.optString("pos"), w.optLong("added"))
+                }
+            }
         } catch (e: Exception) {
             return AppState()
         }
@@ -138,6 +160,8 @@ class Store(private val ctx: Context) {
         o.put("best", state.best)
         o.put("goal", state.goal)
         o.put("lastDay", state.lastDay)
+        o.put("name", state.name)
+        o.put("speakMeaning", state.speakMeaning)
         val days = JSONObject()
         state.days.forEach { (k, v) -> days.put(k, v) }
         o.put("days", days)
@@ -158,6 +182,14 @@ class Store(private val ctx: Context) {
         val b = JSONArray()
         state.badges.forEach { b.put(it) }
         o.put("badges", b)
+        val bd = JSONObject()
+        state.badgeDates.forEach { (k, v) -> bd.put(k, v) }
+        o.put("badgeDates", bd)
+        val sw = JSONObject()
+        state.saved.forEach { (k, w) ->
+            sw.put(k, JSONObject().put("en", w.en).put("ar", w.ar).put("pos", w.pos).put("added", w.added))
+        }
+        o.put("saved", sw)
         prefs.edit().putString("state", o.toString()).apply()
     }
 
@@ -190,6 +222,31 @@ class Store(private val ctx: Context) {
 
     fun learnedCount(): Int = state.cards.values.count { it.seen > 0 }
     fun masteredCount(): Int = state.cards.values.count { it.box >= 4 }
+
+    /* ---------- word bank ---------- */
+
+    fun isSaved(en: String): Boolean = state.saved.containsKey(en.trim().lowercase())
+
+    fun toggleSaved(en: String, ar: String, pos: String = "") {
+        val k = en.trim().lowercase()
+        if (state.saved.containsKey(k)) state.saved.remove(k)
+        else state.saved[k] = SavedWord(en.trim(), ar.trim(), pos, System.currentTimeMillis())
+        save()
+    }
+
+    fun savedWords(): List<SavedWord> = state.saved.values.sortedByDescending { it.added }
+
+    fun setSpeakMeaning(on: Boolean) {
+        state.speakMeaning = on
+        save()
+    }
+
+    fun setName(n: String) {
+        state.name = n.trim()
+        save()
+    }
+
+    fun badgeDate(id: String): Long = state.badgeDates[id] ?: 0L
 
     /* ---------- progress ---------- */
 
@@ -265,6 +322,7 @@ class Store(private val ctx: Context) {
         }
         if (unlocked != null) {
             state.badges.add(unlocked.id)
+            state.badgeDates[unlocked.id] = System.currentTimeMillis()
             save()
         }
         return unlocked
@@ -279,22 +337,90 @@ class Store(private val ctx: Context) {
 class TtsEngine(ctx: Context) {
     private var tts: TextToSpeech? = null
     private var ready = false
+    private var arOk = false
+    private val main = Handler(Looper.getMainLooper())
+    private var queue: List<Pair<String, Locale>> = emptyList()
+    private var at = 0
+    private var token = 0
+    var onQueueEnd: (() -> Unit)? = null
+
+    /** true when the device actually has an arabic voice, so meaning playback is possible */
+    val arabicVoice: Boolean get() = arOk
 
     init {
         tts = TextToSpeech(ctx) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                tts?.language = Locale.US
+            val e = tts
+            if (status == TextToSpeech.SUCCESS && e != null) {
+                e.language = Locale.US
+                arOk = try {
+                    e.isLanguageAvailable(Locale("ar")) >= TextToSpeech.LANG_AVAILABLE
+                } catch (ex: Exception) {
+                    false
+                }
+                e.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(id: String?) {}
+                    override fun onDone(id: String?) { advance(id) }
+                    @Deprecated("Deprecated in Java")
+                    override fun onError(id: String?) { advance(id) }
+                })
                 ready = true
             }
         }
     }
 
+    private fun advance(id: String?) {
+        val parts = id?.split("-") ?: return
+        if (parts.size < 3 || parts[0] != "q") return
+        val t = parts[1].toIntOrNull() ?: return
+        main.post { if (t == token) say(t) }
+    }
+
+    private fun say(t: Int) {
+        val e = tts ?: return
+        if (t != token) return
+        if (at >= queue.size) {
+            onQueueEnd?.invoke()
+            return
+        }
+        val (text, lang) = queue[at]
+        at += 1
+        e.setLanguage(lang)
+        e.speak(text, TextToSpeech.QUEUE_FLUSH, null, "q-$t-$at")
+    }
+
     fun speak(text: String, slow: Boolean = false) {
         val engine = tts ?: return
         if (!ready) return
+        token += 1
+        queue = emptyList()
         engine.stop()
+        engine.setLanguage(Locale.US)
         engine.setSpeechRate(if (slow) 0.62f else 0.92f)
-        engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "ghazal")
+        engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "one")
+    }
+
+    /** play a whole list in order; withMeaning adds the arabic after each english word */
+    fun playAll(items: List<Pair<String, String>>, withMeaning: Boolean) {
+        val engine = tts ?: return
+        if (!ready) return
+        val list = mutableListOf<Pair<String, Locale>>()
+        items.forEach { (en, ar) ->
+            if (en.isNotBlank()) list.add(en to Locale.US)
+            if (withMeaning && arOk && ar.isNotBlank()) list.add(ar to Locale("ar"))
+        }
+        if (list.isEmpty()) return
+        token += 1
+        queue = list
+        at = 0
+        engine.stop()
+        engine.setSpeechRate(0.92f)
+        say(token)
+    }
+
+    fun stop() {
+        token += 1
+        queue = emptyList()
+        tts?.stop()
     }
 
     fun shutdown() {

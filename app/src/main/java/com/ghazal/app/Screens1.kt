@@ -341,11 +341,15 @@ fun typeMark(t: String): String = when (t) {
 fun LessonScreen(
     lesson: Lesson,
     unit: CourseUnit,
+    store: Store,
+    startStep: Int = 0,
     onBack: () -> Unit,
     onStartQuiz: () -> Unit,
     speak: (String) -> Unit
 ) {
-    var step by remember(lesson.id) { mutableStateOf(0) }
+    var step by remember(lesson.id) {
+        mutableStateOf(startStep.coerceIn(0, (lesson.blocks.size - 1).coerceAtLeast(0)))
+    }
     val n = lesson.blocks.size
     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -367,7 +371,7 @@ fun LessonScreen(
                     Txt(fmt(lesson.goal), size = 13.sp, color = Gz.TealDark, lineHeight = 22.sp)
                 }
             }
-            BlockView(lesson.blocks[step], speak)
+            BlockView(lesson.blocks[step], speak, store)
             Spacer(Modifier.height(20.dp))
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {

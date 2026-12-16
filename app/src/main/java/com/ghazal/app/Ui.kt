@@ -269,27 +269,52 @@ fun SectionHead(title: String, trailing: @Composable (() -> Unit)? = null) {
 }
 
 @Composable
-fun WordRow(w: Word, onSpeak: () -> Unit) {
+fun SaveStar(on: Boolean, size: Dp = 28.dp, onClick: () -> Unit) {
+    Box(
+        Modifier.size(size).clip(CircleShape)
+            .background(if (on) Gz.GoldLight else Gz.Sand).clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        VIcon(Icons.Filled.Star, if (on) Gz.Gold else Color(0xFFB7C1BD), size * 0.58f)
+    }
+}
+
+private val COL_EN = 86.dp
+private val COL_POS = 32.dp
+
+/**
+ * one vocabulary row: a fixed grid so every row in the lesson lines up.
+ * columns right to left: speaker | english | pos chip | arabic meaning | save star
+ */
+@Composable
+fun WordRow(w: Word, saved: Boolean, onSpeak: () -> Unit, onSave: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Gz.Card)
-            .border(1.dp, Gz.Line, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
+            .border(1.dp, Gz.Line, RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Speaker(32.dp, onSpeak)
-        Spacer(Modifier.width(10.dp))
-        EnTxt(plain(w.en), size = 15.sp, weight = FontWeight.Bold, mod = Modifier.weight(1f))
-        if (w.pos.isNotEmpty()) {
-            Box(Modifier.clip(RoundedCornerShape(5.dp)).background(Gz.Sand2).padding(horizontal = 5.dp, vertical = 1.dp)) {
-                Txt(w.pos, size = 10.sp, weight = FontWeight.Bold, color = Gz.Muted)
+        Speaker(28.dp, onSpeak)
+        Spacer(Modifier.width(8.dp))
+        EnTxt(
+            plain(w.en), size = 15.sp, weight = FontWeight.Bold, align = TextAlign.Right,
+            maxLines = 2, mod = Modifier.width(COL_EN)
+        )
+        Box(Modifier.width(COL_POS), contentAlignment = Alignment.Center) {
+            if (w.pos.isNotEmpty()) {
+                Box(Modifier.clip(RoundedCornerShape(5.dp)).background(Gz.Sand2).padding(horizontal = 5.dp, vertical = 1.dp)) {
+                    Txt(w.pos, size = 10.sp, weight = FontWeight.Bold, color = Gz.Muted)
+                }
             }
-            Spacer(Modifier.width(8.dp))
         }
-        Txt(fmt(w.ar), size = 13.sp, color = Gz.Muted)
+        Spacer(Modifier.width(4.dp))
+        Txt(fmt(w.ar), size = 13.sp, color = Gz.Muted, maxLines = 2, mod = Modifier.weight(1f))
+        Spacer(Modifier.width(3.dp))
+        SaveStar(saved, 26.dp, onSave)
     }
 }
 
 @Composable
-fun BlockView(b: Block, speak: (String) -> Unit) {
+fun BlockView(b: Block, speak: (String) -> Unit, store: Store) {
     when (b) {
         is Block.Para -> {
             Spacer(Modifier.height(14.dp))
@@ -353,13 +378,17 @@ fun BlockView(b: Block, speak: (String) -> Unit) {
                     }
                     Spacer(Modifier.width(8.dp))
                     Speaker(34.dp) { speak(w.en) }
+                    Spacer(Modifier.width(6.dp))
+                    SaveStar(store.isSaved(w.en), 30.dp) { store.toggleSaved(w.en, w.ar, w.pos) }
                 }
             }
         }
         is Block.Words -> {
             Spacer(Modifier.height(12.dp))
             b.items.forEach { w ->
-                Box(Modifier.padding(bottom = 8.dp)) { WordRow(w) { speak(w.en) } }
+                Box(Modifier.padding(bottom = 8.dp)) {
+                    WordRow(w, store.isSaved(w.en), { speak(w.en) }, { store.toggleSaved(w.en, w.ar, w.pos) })
+                }
             }
         }
         is Block.Dialogue -> {
@@ -392,6 +421,8 @@ fun BlockView(b: Block, speak: (String) -> Unit) {
                         }
                         Spacer(Modifier.width(6.dp))
                         Speaker(30.dp) { speak(l.en) }
+                        Spacer(Modifier.width(4.dp))
+                        SaveStar(store.isSaved(l.en), 26.dp) { store.toggleSaved(l.en, l.ar, "") }
                     }
                 }
             }

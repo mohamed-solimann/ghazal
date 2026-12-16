@@ -72,6 +72,24 @@ data class Course(val levels: List<Level>, val extra: List<Word>) {
 
 /* ---------- text helpers ---------- */
 
+private const val AR_DIGITS = "٠١٢٣٤٥٦٧٨٩"
+private const val FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹"
+
+/** one number system everywhere: western digits, also inside arabic copy */
+fun westernDigits(raw: String): String {
+    var bad = false
+    for (c in raw) if (AR_DIGITS.indexOf(c) >= 0 || FA_DIGITS.indexOf(c) >= 0) { bad = true; break }
+    if (!bad) return raw
+    val sb = StringBuilder(raw.length)
+    for (c in raw) {
+        val a = AR_DIGITS.indexOf(c)
+        val f = if (a < 0) FA_DIGITS.indexOf(c) else -1
+        val d = if (a >= 0) a else f
+        if (d >= 0) sb.append(('0' + d)) else sb.append(c)
+    }
+    return sb.toString()
+}
+
 private val TAGS = Regex("<[^>]+>")
 private val EN_SPAN = Regex("<span class=\"en\">(.*?)</span>", RegexOption.DOT_MATCHES_ALL)
 private val LATIN = Regex("([A-Za-z][A-Za-z0-9 _.,'\"?!;:()/&+\\-]*)")
@@ -83,6 +101,7 @@ fun fmt(raw: String): String {
     s = TAGS.replace(s, "")
     s = s.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
         .replace("&quot;", "\"").replace("&#39;", "'")
+    s = westernDigits(s)
     return LATIN.replace(s) { m -> "\u2066" + m.value + "\u2069" }
 }
 
@@ -97,8 +116,9 @@ private val LATIN_SEG = Regex("[A-Za-z0-9][A-Za-z0-9 _.,'\"?!;:()/&+\\-]*")
 fun plain(raw: String): String {
     var s = raw.replace("<br>", "\n").replace("<br/>", "\n").replace("<br />", "\n")
     s = TAGS.replace(s, "")
-    return s.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+    s = s.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
         .replace("&quot;", "\"").replace("&#39;", "'")
+    return westernDigits(s)
 }
 
 fun segments(raw: String): List<Seg> {
@@ -106,6 +126,7 @@ fun segments(raw: String): List<Seg> {
     s = TAGS.replace(s, "")
     s = s.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
         .replace("&quot;", "\"").replace("&#39;", "'")
+    s = westernDigits(s)
     val out = mutableListOf<Seg>()
     var last = 0
     for (m in LATIN_SEG.findAll(s)) {

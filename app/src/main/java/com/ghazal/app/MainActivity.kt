@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.clickable
@@ -50,10 +51,12 @@ sealed class Route {
     object Home : Route()
     object Levels : Route()
     data class UnitR(val id: String) : Route()
-    data class LessonR(val id: String) : Route()
+    data class LessonR(val id: String, val step: Int = 0) : Route()
     data class QuizR(val id: String) : Route()
     object Review : Route()
     object Profile : Route()
+    object Words : Route()
+    data class CertR(val id: String) : Route()
 }
 
 class MainActivity : ComponentActivity() {
@@ -68,11 +71,14 @@ class MainActivity : ComponentActivity() {
         store.ensureCards(course.vocab())
 
         val startScreen = intent?.getStringExtra("screen") ?: "home"
+        val startLesson = intent?.getStringExtra("lesson")
+        val startStep = intent?.getIntExtra("step", 0) ?: 0
+        val startCert = intent?.getStringExtra("cert")
 
         setContent {
             GhazalTheme {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    AppRoot(course, store, tts, startScreen)
+                    AppRoot(course, store, tts, startScreen, startLesson, startStep, startCert)
                 }
             }
         }
@@ -85,16 +91,26 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun AppRoot(course: Course, store: Store, tts: TtsEngine, startScreen: String = "home") {
+fun AppRoot(
+    course: Course,
+    store: Store,
+    tts: TtsEngine,
+    startScreen: String = "home",
+    startLesson: String? = null,
+    startStep: Int = 0,
+    startCert: String? = null
+) {
     var route by remember {
         mutableStateOf<Route>(
             when (startScreen) {
                 "levels" -> Route.Levels
                 "unit" -> Route.UnitR(course.a1.units.first().id)
-                "lesson" -> Route.LessonR(course.allLessons().first().id)
+                "lesson" -> Route.LessonR(startLesson ?: course.allLessons().first().id, startStep)
                 "quiz" -> Route.QuizR(course.allLessons().first().id)
                 "review" -> Route.Review
                 "profile" -> Route.Profile
+                "words" -> Route.Words
+                "cert" -> Route.CertR(startCert ?: "first")
                 else -> Route.Home
             }
         )
@@ -119,11 +135,12 @@ fun AppRoot(course: Course, store: Store, tts: TtsEngine, startScreen: String = 
             is Route.LessonR -> course.unitOf(r.id)?.let { Route.UnitR(it.id) } ?: Route.Home
             is Route.QuizR -> Route.LessonR(r.id)
             is Route.UnitR -> Route.Levels
+            is Route.CertR -> Route.Profile
             else -> Route.Home
         }
     }
 
-    val showNav = route !is Route.LessonR && route !is Route.QuizR
+    val showNav = route !is Route.LessonR && route !is Route.QuizR && route !is Route.CertR
     Box(Modifier.fillMaxSize().background(Gz.Sand)) {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).padding(bottom = if (showNav) 78.dp else 0.dp)) {
@@ -154,7 +171,8 @@ fun AppRoot(course: Course, store: Store, tts: TtsEngine, startScreen: String = 
                         } else {
                             val lid = lesson.id
                             val uid = lessonUnit.id
-                            LessonScreen(lesson, lessonUnit,
+                            LessonScreen(lesson, lessonUnit, store,
+                                startStep = r.step,
                                 onBack = { route = Route.UnitR(uid) },
                                 onStartQuiz = { route = Route.QuizR(lid) },
                                 speak = speak)
@@ -176,7 +194,19 @@ fun AppRoot(course: Course, store: Store, tts: TtsEngine, startScreen: String = 
                     is Route.Review -> ReviewScreen(course, store, speak)
                     is Route.Profile -> ProfileScreen(course, store,
                         onLevels = { route = Route.Levels },
+                        onOpenCert = { route = Route.CertR(it) },
+                        onOpenWords = { route = Route.Words },
                         onReset = { route = Route.Home })
+                    is Route.Words -> WordsScreen(course, store, tts, speak)
+                    is Route.CertR -> {
+                        val badge = BADGES.firstOrNull { it.id == r.id } ?: BADGES.first()
+                        CertificateScreen(
+                            badge = badge,
+                            name = store.state.name,
+                            dateLabel = certDate(store.badgeDate(badge.id)),
+                            onBack = { route = Route.Profile }
+                        )
+                    }
                 }
             }
         }
@@ -202,6 +232,7 @@ fun BottomNav(route: Route, onSelect: (Route) -> Unit) {
         Triple("الرئيسية", Icons.Filled.Home, Route.Home),
         Triple("المستويات", Icons.Filled.List, Route.Levels),
         Triple("المراجعة", Icons.Filled.Refresh, Route.Review),
+        Triple("كلماتي", Icons.Filled.Star, Route.Words),
         Triple("حسابي", Icons.Filled.Person, Route.Profile)
     )
     Row(
@@ -218,6 +249,7 @@ fun BottomNav(route: Route, onSelect: (Route) -> Unit) {
                 is Route.Home -> route is Route.Home
                 is Route.Levels -> route is Route.Levels || route is Route.UnitR
                 is Route.Review -> route is Route.Review
+                is Route.Words -> route is Route.Words
                 is Route.Profile -> route is Route.Profile
                 else -> false
             }
