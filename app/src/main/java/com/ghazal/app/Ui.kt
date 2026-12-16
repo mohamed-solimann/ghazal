@@ -248,9 +248,15 @@ fun BrandRow(streak: Int, xp: Int) {
             Txt("غزال", size = 19.sp, weight = FontWeight.Bold)
             Txt("Ghazal · English", size = 11.sp, weight = FontWeight.Bold, color = Gz.Muted)
         }
-        Chip("$streak يوم", bg = Gz.GoldLight, fg = Color(0xFF9A5B12), border = Color(0xFFF0E0BF))
+        Box(
+            Modifier.clip(RoundedCornerShape(50)).background(Gz.GoldLight)
+                .border(1.dp, Color(0xFFF0E0BF), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 5.dp)
+        ) { EnTxt("$streak", size = 12.sp, weight = FontWeight.Bold, color = Color(0xFF9A5B12)) }
         Spacer(Modifier.width(6.dp))
-        Chip("$xp XP", bg = Gz.TealLight, fg = Gz.TealDark, border = Color(0xFFCFE5DF))
+        Box(
+            Modifier.clip(RoundedCornerShape(50)).background(Gz.TealLight)
+                .border(1.dp, Color(0xFFCFE5DF), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 5.dp)
+        ) { EnTxt("$xp XP", size = 12.sp, weight = FontWeight.Bold, color = Gz.TealDark) }
     }
 }
 
