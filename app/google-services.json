@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "645593934713",
+    "project_id": "ghazal-94299",
+    "storage_bucket": "ghazal-94299.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:645593934713:android:b38611f50acb0bf3b45da8",
+        "android_client_info": {
+          "package_name": "com.ghazal.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "645593934713-762qtsu6jp1eqsho9jjgq33i9nfronh0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCDNFJPVB8yyc1xm22FTj06vPUFD1oze3E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "645593934713-762qtsu6jp1eqsho9jjgq33i9nfronh0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
