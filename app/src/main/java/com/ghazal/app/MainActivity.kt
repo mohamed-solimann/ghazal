@@ -147,7 +147,7 @@ fun AppRoot(
         }
     }
 
-    val showNav = route !is Route.LessonR && route !is Route.QuizR && route !is Route.CertR
+    val showNav = route !is Route.LessonR && route !is Route.QuizR && route !is Route.CertR && route !is Route.Pron
     Box(Modifier.fillMaxSize().background(Gz.Sand)) {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).padding(bottom = if (showNav) 78.dp else 0.dp)) {

@@ -95,13 +95,21 @@ fun AccountCard(sync: Syncer) {
             }
         }
         if (sync.note.isNotBlank()) {
-            Spacer(Modifier.height(8.dp))
-            Txt(sync.note, size = 10.sp, color = Gz.Red, lineHeight = 17.sp)
+            Spacer(Modifier.height(12.dp))
+            Box(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Gz.RedLight)
+                    .border(1.dp, Gz.Red.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
+                    .padding(horizontal = 12.dp, vertical = 10.dp)
+            ) {
+                Txt(sync.note, size = 11.sp, color = Gz.Red, lineHeight = 20.sp)
+            }
+            Spacer(Modifier.height(14.dp))
+        } else {
+            Spacer(Modifier.height(12.dp))
         }
-        Spacer(Modifier.height(10.dp))
         Txt(
             "بنسجّل تقدّمك بس: الدروس اللي خلّصتها، الكلمات، النقط، والشهادات. مفيش رسايل ولا صور ولا أي حاجة تانية.",
-            size = 9.sp, color = Gz.Muted, lineHeight = 15.sp
+            size = 10.sp, color = Gz.Muted, lineHeight = 19.sp
         )
     }
 }

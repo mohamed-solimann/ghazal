@@ -103,7 +103,7 @@ class Syncer(private val ctx: Context, private val store: Store) {
                     busy = false
                     if (!t.isSuccessful) {
                         phase = Phase.ERROR
-                        note = "تسجيل الدخول ما كملش. جرّب تاني."
+                        note = "تسجيل الدخول ما كملش." + why(t.exception) + " جرّب تاني."
                     } else {
                         note = ""
                         pushSoon(0)
@@ -123,6 +123,15 @@ class Syncer(private val ctx: Context, private val store: Store) {
         signInClient().signOut()
         auth.signOut()
         note = ""
+    }
+
+    /** a short arabic reason, so a failure can be reported instead of guessed */
+    private fun why(e: Exception?): String = when (e) {
+        is com.google.firebase.FirebaseNetworkException -> " مفيش اتصال بالنت."
+        is com.google.firebase.auth.FirebaseAuthInvalidCredentialsException -> " بيانات الحساب مرفوضة من السيرفر."
+        is com.google.firebase.auth.FirebaseAuthInvalidUserException -> " الحساب مش متاح."
+        null -> ""
+        else -> " (" + e.javaClass.simpleName + ")"
     }
 
     private fun doc(uid: String): DocumentReference = db.collection("users").document(uid)
