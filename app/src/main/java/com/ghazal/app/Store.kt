@@ -385,6 +385,7 @@ class Store(private val ctx: Context) {
 }
 
 class TtsEngine(ctx: Context) {
+    private val clips = Clips(ctx)
     private var tts: TextToSpeech? = null
     private var ready = false
     private var arOk = false
@@ -439,6 +440,8 @@ class TtsEngine(ctx: Context) {
     }
 
     fun speak(text: String, slow: Boolean = false) {
+        // course words and sentences have a real recorded voice; only unknown text uses the phone
+        if (!slow && clips.play(text)) return
         val engine = tts ?: return
         if (!ready) return
         token += 1
@@ -471,11 +474,16 @@ class TtsEngine(ctx: Context) {
         token += 1
         queue = emptyList()
         tts?.stop()
+        clips.stop()
     }
 
     fun shutdown() {
         tts?.shutdown()
         tts = null
         ready = false
+        clips.shutdown()
     }
+
+    /** how many course clips are on the device */
+    fun clipCount(): Int = clips.count()
 }

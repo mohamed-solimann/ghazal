@@ -42,6 +42,11 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+    androidResources {
+        // audio is played straight from the apk, so it must not be re-compressed
+        noCompress += listOf("ogg")
+    }
+
     buildFeatures {
         compose = true
     }
