@@ -39,6 +39,8 @@ class AppState {
     var lastDay: String = ""
     var name: String = "محمد"
     var speakMeaning: Boolean = false
+    var xpBase: Int = 0
+    val xpEvents: MutableMap<String, Int> = mutableMapOf()
     val days: MutableMap<String, Int> = mutableMapOf()
     val lessons: MutableMap<String, LessonRec> = mutableMapOf()
     val cards: MutableMap<String, Card> = mutableMapOf()
@@ -49,7 +51,8 @@ class AppState {
     fun bump(): AppState {
         val n = AppState()
         n.xp = xp; n.streak = streak; n.best = best; n.goal = goal; n.lastDay = lastDay
-        n.name = name; n.speakMeaning = speakMeaning
+        n.name = name; n.speakMeaning = speakMeaning; n.xpBase = xpBase
+        n.xpEvents.putAll(xpEvents)
         n.days.putAll(days); n.lessons.putAll(lessons); n.cards.putAll(cards); n.badges.addAll(badges)
         n.badgeDates.putAll(badgeDates); n.saved.putAll(saved)
         return n
@@ -103,62 +106,84 @@ class Store(private val ctx: Context) {
     /* ---------- persistence ---------- */
 
     private fun load(): AppState {
-        val s = AppState()
-        val raw = prefs.getString("state", null) ?: return s
-        try {
-            val o = JSONObject(raw)
-            s.xp = o.optInt("xp", 0)
-            s.streak = o.optInt("streak", 0)
-            s.best = o.optInt("best", 0)
-            s.goal = o.optInt("goal", 50)
-            s.lastDay = o.optString("lastDay", "")
-            s.name = o.optString("name", "محمد").ifBlank { "محمد" }
-            s.speakMeaning = o.optBoolean("speakMeaning", false)
-            o.optJSONObject("days")?.let { d ->
-                d.keys().forEach { k -> s.days[k] = d.optInt(k, 0) }
-            }
-            o.optJSONObject("lessons")?.let { d ->
-                d.keys().forEach { k ->
-                    val l = d.getJSONObject(k)
-                    s.lessons[k] = LessonRec(l.optBoolean("done"), l.optInt("best"), l.optInt("attempts"))
-                }
-            }
-            o.optJSONObject("cards")?.let { d ->
-                d.keys().forEach { k ->
-                    val c = d.getJSONObject(k)
-                    s.cards[k] = Card(
-                        c.optString("en"), c.optString("ar"), c.optString("pos"),
-                        c.optInt("unit"), c.optInt("box"), c.optLong("due"), c.optInt("seen"),
-                        c.optString("ex"), c.optString("exAr")
-                    )
-                }
-            }
-            o.optJSONArray("badges")?.let { a ->
-                for (i in 0 until a.length()) s.badges.add(a.getString(i))
-            }
-            o.optJSONObject("badgeDates")?.let { d ->
-                d.keys().forEach { k -> s.badgeDates[k] = d.optLong(k, 0L) }
-            }
-            o.optJSONObject("saved")?.let { d ->
-                d.keys().forEach { k ->
-                    val w = d.getJSONObject(k)
-                    s.saved[k] = SavedWord(w.optString("en"), w.optString("ar"), w.optString("pos"), w.optLong("added"))
-                }
-            }
+        val raw = prefs.getString("state", null) ?: return AppState()
+        return try {
+            parse(JSONObject(raw))
         } catch (e: Exception) {
-            return AppState()
+            AppState()
         }
+    }
+
+    fun parse(o: JSONObject): AppState {
+        val s = AppState()
+        s.xp = o.optInt("xp", 0)
+        s.streak = o.optInt("streak", 0)
+        s.best = o.optInt("best", 0)
+        s.goal = o.optInt("goal", 50)
+        s.lastDay = o.optString("lastDay", "")
+        s.name = o.optString("name", "محمد").ifBlank { "محمد" }
+        s.speakMeaning = o.optBoolean("speakMeaning", false)
+        s.xpBase = o.optInt("xpBase", 0)
+        o.optJSONObject("xpEvents")?.let { d ->
+            d.keys().forEach { k -> s.xpEvents[k] = d.optInt(k, 0) }
+        }
+        o.optJSONObject("days")?.let { d ->
+            d.keys().forEach { k -> s.days[k] = d.optInt(k, 0) }
+        }
+        o.optJSONObject("lessons")?.let { d ->
+            d.keys().forEach { k ->
+                val l = d.getJSONObject(k)
+                s.lessons[k] = LessonRec(l.optBoolean("done"), l.optInt("best"), l.optInt("attempts"))
+            }
+        }
+        o.optJSONObject("cards")?.let { d ->
+            d.keys().forEach { k ->
+                val c = d.getJSONObject(k)
+                s.cards[k] = Card(
+                    c.optString("en"), c.optString("ar"), c.optString("pos"),
+                    c.optInt("unit"), c.optInt("box"), c.optLong("due"), c.optInt("seen"),
+                    c.optString("ex"), c.optString("exAr")
+                )
+            }
+        }
+        o.optJSONArray("badges")?.let { a ->
+            for (i in 0 until a.length()) s.badges.add(a.getString(i))
+        }
+        o.optJSONObject("badgeDates")?.let { d ->
+            d.keys().forEach { k -> s.badgeDates[k] = d.optLong(k, 0L) }
+        }
+        o.optJSONObject("saved")?.let { d ->
+            d.keys().forEach { k ->
+                val w = d.getJSONObject(k)
+                s.saved[k] = SavedWord(w.optString("en"), w.optString("ar"), w.optString("pos"), w.optLong("added"))
+            }
+        }
+        // old installs carry one running number: keep it as a base so nothing is lost or double counted
+        if (s.xpEvents.isEmpty() && s.xp > 0 && s.xpBase == 0) s.xpBase = s.xp
+        s.xp = s.xpBase + s.xpEvents.values.sum()
         return s
     }
+
+    var onLocalChange: (() -> Unit)? = null
 
     fun save() {
         persist()
         state = state.bump()
+        onLocalChange?.invoke()
     }
 
     private fun persist() {
+        prefs.edit().putString("state", buildJson().toString()).apply()
+    }
+
+    fun buildJson(): JSONObject {
         val o = JSONObject()
-        o.put("xp", state.xp)
+        o.put("v", 2)
+        o.put("xp", state.xpBase + state.xpEvents.values.sum())
+        o.put("xpBase", state.xpBase)
+        val xe = JSONObject()
+        state.xpEvents.forEach { (k, v) -> xe.put(k, v) }
+        o.put("xpEvents", xe)
         o.put("streak", state.streak)
         o.put("best", state.best)
         o.put("goal", state.goal)
@@ -194,7 +219,69 @@ class Store(private val ctx: Context) {
             sw.put(k, JSONObject().put("en", w.en).put("ar", w.ar).put("pos", w.pos).put("added", w.added))
         }
         o.put("saved", sw)
-        prefs.edit().putString("state", o.toString()).apply()
+        return o
+    }
+
+    /**
+     * Union this device's progress with the copy from the cloud and return the merged snapshot.
+     * Every rule only ever adds or keeps the better result, so a learner cannot lose work by
+     * studying on two phones.
+     */
+    fun mergeFrom(remote: JSONObject): JSONObject {
+        val r = try {
+            parse(remote)
+        } catch (e: Exception) {
+            return buildJson()
+        }
+        val s = state
+        val localWasDefaultName = s.name.isBlank() || s.name == "محمد"
+        s.xpBase = maxOf(s.xpBase, r.xpBase)
+        r.xpEvents.forEach { (k, v) -> s.xpEvents.putIfAbsent(k, v) }
+        s.xp = s.xpBase + s.xpEvents.values.sum()
+
+        r.days.forEach { (k, v) -> s.days[k] = maxOf(s.days[k] ?: 0, v) }
+        s.streak = maxOf(s.streak, r.streak)
+        s.best = maxOf(s.best, r.best)
+        if (r.lastDay > s.lastDay) s.lastDay = r.lastDay
+
+        r.lessons.forEach { (k, v) ->
+            val cur = s.lessons[k]
+            s.lessons[k] = if (cur == null) v else LessonRec(
+                done = cur.done || v.done,
+                best = maxOf(cur.best, v.best),
+                attempts = maxOf(cur.attempts, v.attempts)
+            )
+        }
+
+        r.cards.forEach { (k, v) ->
+            val cur = s.cards[k]
+            s.cards[k] = if (cur == null) {
+                v
+            } else {
+                // the device that studied the word more times knows the true revision state
+                val pick = if (v.seen > cur.seen || (v.seen == cur.seen && v.due > cur.due)) v else cur
+                Card(
+                    pick.en.ifBlank { cur.en }, pick.ar.ifBlank { cur.ar }, pick.pos,
+                    pick.unit, pick.box, pick.due, pick.seen,
+                    pick.ex.ifBlank { cur.ex }, pick.exAr.ifBlank { cur.exAr }
+                )
+            }
+        }
+
+        s.badges.addAll(r.badges)
+        r.badgeDates.forEach { (k, v) ->
+            val cur = s.badgeDates[k]
+            if (cur == null || (v > 0 && v < cur)) s.badgeDates[k] = v
+        }
+        r.saved.forEach { (k, v) ->
+            val cur = s.saved[k]
+            if (cur == null || (v.added > 0 && v.added < cur.added)) s.saved[k] = v
+        }
+        if (localWasDefaultName && !r.name.isBlank() && r.name != "محمد") s.name = r.name
+
+        persist()
+        state = s.bump()
+        return buildJson()
     }
 
     /* ---------- cards ---------- */
@@ -276,6 +363,7 @@ class Store(private val ctx: Context) {
 
     fun addXp(amount: Int) {
         if (amount <= 0) return
+        state.xpEvents[java.util.UUID.randomUUID().toString()] = amount
         state.xp += amount
         val today = Clock.today()
         state.days[today] = (state.days[today] ?: 0) + amount

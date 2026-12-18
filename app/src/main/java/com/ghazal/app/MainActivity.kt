@@ -62,11 +62,14 @@ sealed class Route {
 class MainActivity : ComponentActivity() {
 
     private lateinit var tts: TtsEngine
+    private lateinit var sync: Syncer
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val course = CourseRepo.load(this)
         val store = Store(this)
+        sync = Syncer(this, store)
+        sync.start()
         tts = TtsEngine(this)
         store.ensureCards(course.vocab())
 
@@ -78,7 +81,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             GhazalTheme {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    AppRoot(course, store, tts, startScreen, startLesson, startStep, startCert)
+                    AppRoot(course, store, tts, startScreen, startLesson, startStep, sync = sync, startCert = startCert)
                 }
             }
         }
@@ -98,6 +101,7 @@ fun AppRoot(
     startScreen: String = "home",
     startLesson: String? = null,
     startStep: Int = 0,
+    sync: Syncer,
     startCert: String? = null
 ) {
     var route by remember {
@@ -192,7 +196,7 @@ fun AppRoot(
                         }
                     }
                     is Route.Review -> ReviewScreen(course, store, speak)
-                    is Route.Profile -> ProfileScreen(course, store,
+                    is Route.Profile -> ProfileScreen(course, store, sync,
                         onLevels = { route = Route.Levels },
                         onOpenCert = { route = Route.CertR(it) },
                         onOpenWords = { route = Route.Words },

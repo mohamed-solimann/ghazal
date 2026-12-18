@@ -502,6 +502,7 @@ private fun RateButton(label: String, sub: String, bg: Color, fg: Color, mod: Mo
 fun ProfileScreen(
     course: Course,
     store: Store,
+    sync: Syncer,
     onLevels: () -> Unit,
     onOpenCert: (String) -> Unit,
     onOpenWords: () -> Unit,
@@ -559,6 +560,8 @@ fun ProfileScreen(
             Spacer(Modifier.width(10.dp))
             StatTile("$done", "درس مكتمل", Modifier.weight(1f))
         }
+        Spacer(Modifier.height(12.dp))
+        AccountCard(sync)
         SectionHead("آخر ٧ أيام") {
             Chip("أطول سلسلة ${store.state.best}", bg = Gz.Sand2, fg = Gz.Muted, border = Gz.Sand2)
         }
