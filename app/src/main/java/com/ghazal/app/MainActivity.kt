@@ -56,6 +56,7 @@ sealed class Route {
     object Review : Route()
     object Profile : Route()
     object Words : Route()
+    object Pron : Route()
     data class CertR(val id: String) : Route()
 }
 
@@ -72,6 +73,7 @@ class MainActivity : ComponentActivity() {
         sync.start()
         tts = TtsEngine(this)
         store.ensureCards(course.vocab())
+        Pron.load(this)
 
         val startScreen = intent?.getStringExtra("screen") ?: "home"
         val startLesson = intent?.getStringExtra("lesson")
@@ -113,6 +115,7 @@ fun AppRoot(
                 "quiz" -> Route.QuizR(course.allLessons().first().id)
                 "review" -> Route.Review
                 "profile" -> Route.Profile
+                "pron" -> Route.Pron
                 "words" -> Route.Words
                 "cert" -> Route.CertR(startCert ?: "first")
                 else -> Route.Home
@@ -155,7 +158,8 @@ fun AppRoot(
                         onOpenLesson = { route = Route.LessonR(it) },
                         onOpenUnit = { route = Route.UnitR(it) },
                         onLevels = { route = Route.Levels },
-                        onReview = { route = Route.Review }
+                        onReview = { route = Route.Review },
+                        onPron = { route = Route.Pron }
                     )
                     is Route.Levels -> LevelsScreen(course, store) { route = Route.UnitR(it) }
                     is Route.UnitR -> {
@@ -202,6 +206,7 @@ fun AppRoot(
                         onOpenWords = { route = Route.Words },
                         onReset = { route = Route.Home })
                     is Route.Words -> WordsScreen(course, store, tts, speak)
+                    is Route.Pron -> PronScreen(store, tts) { route = Route.Home }
                     is Route.CertR -> {
                         val badge = BADGES.firstOrNull { it.id == r.id } ?: BADGES.first()
                         CertificateScreen(

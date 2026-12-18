@@ -93,6 +93,11 @@ jobs:
             adb exec-out screencap -p > shots/profile.png
             adb shell am force-stop com.ghazal.app
             sleep 1
+            adb shell am start -n com.ghazal.app/.MainActivity --es screen pron
+            sleep 8
+            adb exec-out screencap -p > shots/pron.png
+            adb shell am force-stop com.ghazal.app
+            sleep 1
             adb shell am start -n com.ghazal.app/.MainActivity --es screen words
             sleep 8
             adb exec-out screencap -p > shots/words.png

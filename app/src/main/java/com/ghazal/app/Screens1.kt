@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -106,7 +107,8 @@ fun HomeScreen(
     onOpenLesson: (String) -> Unit,
     onOpenUnit: (String) -> Unit,
     onLevels: () -> Unit,
-    onReview: () -> Unit
+    onReview: () -> Unit,
+    onPron: () -> Unit
 ) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         BrandRow(store.state.streak, store.state.xp)
@@ -143,6 +145,23 @@ fun HomeScreen(
             Row {
                 PBtn("مراجعة الكلمات", bg = Gz.Card, fg = Gz.Ink, borderColor = Gz.Line, size = 13.sp, padV = 11.dp,
                     mod = Modifier.weight(1f)) { onReview() }
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+        GCard(pad = 16.dp, mod = Modifier.clickable { onPron() }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Gz.TealLight),
+                    contentAlignment = Alignment.Center
+                ) { VIcon(Icons.Filled.Mic, Gz.TealDark, 20.dp) }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Txt("تدريب النطق", size = 14.sp, weight = FontWeight.Bold)
+                    Spacer(Modifier.height(2.dp))
+                    Txt("قول الجملة، ونقولك أنهي صوت غلط وليه", size = 11.sp, color = Gz.Muted)
+                }
+                VIcon(Icons.AutoMirrored.Filled.KeyboardArrowRight, Gz.Teal, 18.dp)
             }
         }
 
