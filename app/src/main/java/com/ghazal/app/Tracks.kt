@@ -127,7 +127,7 @@ fun TrackPickScreen(
                     Spacer(Modifier.height(2.dp))
                     Txt(
                         t.desc, size = 11.sp, color = Gz.Muted, lineHeight = 17.sp,
-                        align = TextAlign.Right, mod = Modifier.fillMaxWidth()
+                        maxLines = 1, align = TextAlign.Right, mod = Modifier.fillMaxWidth()
                     )
                     Spacer(Modifier.height(3.dp))
                     EnTxt("${t.words.size} words · ${t.phrases.size} sentences", size = 10.sp, color = Gz.Muted)
