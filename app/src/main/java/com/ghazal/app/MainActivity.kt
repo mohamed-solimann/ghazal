@@ -58,6 +58,7 @@ sealed class Route {
     object Words : Route()
     object Pron : Route()
     object Placement : Route()
+    object PlaceIntro : Route()
     object TrackPick : Route()
     object Track : Route()
     object TalkPick : Route()
@@ -126,13 +127,14 @@ fun AppRoot(
                 startScreen == "profile" -> Route.Profile
                 startScreen == "pron" -> Route.Pron
                 startScreen == "placement" -> Route.Placement
+                startScreen == "placeintro" -> Route.PlaceIntro
                 startScreen == "track" -> Route.Track
                 startScreen == "trackpick" -> Route.TrackPick
                 startScreen == "talk" -> Route.TalkPick
                 startScreen == "talkr" -> Route.TalkR(startTalk ?: "interview")
                 startScreen == "words" -> Route.Words
                 startScreen == "cert" -> Route.CertR(startCert ?: "first")
-                !store.state.placementDone -> Route.Placement
+                !store.state.placementDone -> Route.PlaceIntro
                 else -> Route.Home
             }
         )
@@ -171,7 +173,7 @@ fun AppRoot(
 
     val showNav = route !is Route.LessonR && route !is Route.QuizR && route !is Route.CertR &&
         route !is Route.Pron && route !is Route.Placement && route !is Route.TrackPick &&
-        route !is Route.TalkPick && route !is Route.TalkR
+        route !is Route.TalkPick && route !is Route.TalkR && route !is Route.PlaceIntro
     Box(Modifier.fillMaxSize().background(Gz.Sand)) {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).padding(bottom = if (showNav) 78.dp else 0.dp)) {
@@ -247,6 +249,13 @@ fun AppRoot(
                         )
                     }
                     is Route.Pron -> PronScreen(store, tts) { route = Route.Home }
+                    is Route.PlaceIntro -> PlaceIntroScreen(
+                        onStart = { route = Route.Placement },
+                        onSkip = {
+                            store.setPlacement(1)
+                            route = if (store.state.track.isBlank()) Route.TrackPick else Route.Home
+                        }
+                    )
                     is Route.Placement -> PlacementScreen(course, store) { unit ->
                         store.setPlacement(unit)
                         route = if (store.state.track.isBlank()) Route.TrackPick else Route.Home

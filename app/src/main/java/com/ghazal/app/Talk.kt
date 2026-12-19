@@ -104,28 +104,30 @@ fun TalkPickScreen(scenes: List<TalkScene>, onPick: (TalkScene) -> Unit, onBack:
         )
         Spacer(Modifier.height(16.dp))
         scenes.forEach { s ->
-            Row(
+            Column(
                 Modifier.fillMaxWidth().padding(bottom = 9.dp).clip(RoundedCornerShape(18.dp))
                     .background(Gz.Card).border(1.dp, Gz.Line, RoundedCornerShape(18.dp))
-                    .clickable { onPick(s) }.padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .clickable { onPick(s) }.padding(14.dp)
             ) {
-                Box(
-                    Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(Gz.TealLight),
-                    contentAlignment = Alignment.Center
-                ) { VIcon(Icons.Filled.Mic, Gz.TealDark, 20.dp) }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Txt(s.ar, size = 14.sp, weight = FontWeight.Bold)
-                    Spacer(Modifier.height(2.dp))
-                    Txt(
-                        s.desc, size = 11.sp, color = Gz.Muted, lineHeight = 17.sp,
-                        maxLines = 1, align = TextAlign.Right, mod = Modifier.fillMaxWidth()
-                    )
-                    Spacer(Modifier.height(3.dp))
-                    EnTxt("${s.turns.size} questions", size = 10.sp, color = Gz.Muted)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(Gz.TealLight),
+                        contentAlignment = Alignment.Center
+                    ) { VIcon(Icons.Filled.Mic, Gz.TealDark, 20.dp) }
+                    Spacer(Modifier.width(12.dp))
+                    Txt(s.ar, size = 15.sp, weight = FontWeight.Bold, mod = Modifier.weight(1f))
+                    VIcon(Icons.AutoMirrored.Filled.KeyboardArrowRight, Gz.Teal, 18.dp)
                 }
-                VIcon(Icons.AutoMirrored.Filled.KeyboardArrowRight, Gz.Teal, 18.dp)
+                Spacer(Modifier.height(7.dp))
+                Txt(
+                    s.desc, size = 11.sp, color = Gz.Muted, lineHeight = 17.sp,
+                    maxLines = 1, align = TextAlign.Right, mod = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(3.dp))
+                EnTxt(
+                    "${s.turns.size} questions", size = 10.sp, color = Gz.Muted,
+                    align = TextAlign.Right, mod = Modifier.fillMaxWidth()
+                )
             }
         }
         Spacer(Modifier.height(10.dp))
