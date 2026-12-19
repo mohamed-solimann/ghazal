@@ -101,39 +101,41 @@ fun TrackPickScreen(
 
         tracks.forEach { t ->
             val on = picked == t.id
-            Row(
+            Column(
                 Modifier.fillMaxWidth().padding(bottom = 9.dp).clip(RoundedCornerShape(18.dp))
                     .background(if (on) Gz.TealLight else Gz.Card)
                     .border(1.dp, if (on) Gz.Teal else Gz.Line, RoundedCornerShape(18.dp))
                     .clickable { picked = t.id }
-                    .padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(14.dp)
             ) {
-                Box(
-                    Modifier.size(42.dp).clip(RoundedCornerShape(13.dp))
-                        .background(if (on) Gz.Teal else Gz.Sand2),
-                    contentAlignment = Alignment.Center
-                ) {
-                    EnTxt(
-                        t.en.split(" ").mapNotNull { w -> w.firstOrNull { it.isLetter() } }
-                            .take(2).joinToString("").uppercase(),
-                        size = 12.sp, weight = FontWeight.Bold,
-                        color = if (on) androidx.compose.ui.graphics.Color.White else Gz.TealDark
-                    )
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(42.dp).clip(RoundedCornerShape(13.dp))
+                            .background(if (on) Gz.Teal else Gz.Sand2),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        EnTxt(
+                            t.en.split(" ").mapNotNull { w -> w.firstOrNull { it.isLetter() } }
+                                .take(2).joinToString("").uppercase(),
+                            size = 12.sp, weight = FontWeight.Bold,
+                            color = if (on) androidx.compose.ui.graphics.Color.White else Gz.TealDark
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Txt(t.ar, size = 15.sp, weight = FontWeight.Bold, mod = Modifier.weight(1f))
+                    if (on) VIcon(Icons.Filled.Check, Gz.TealDark, 20.dp)
+                    else VIcon(Icons.AutoMirrored.Filled.KeyboardArrowRight, Gz.Muted, 18.dp)
                 }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Txt(t.ar, size = 14.sp, weight = FontWeight.Bold)
-                    Spacer(Modifier.height(2.dp))
-                    Txt(
-                        t.desc, size = 11.sp, color = Gz.Muted, lineHeight = 17.sp,
-                        maxLines = 1, align = TextAlign.Right, mod = Modifier.fillMaxWidth()
-                    )
-                    Spacer(Modifier.height(3.dp))
-                    EnTxt("${t.words.size} words · ${t.phrases.size} sentences", size = 10.sp, color = Gz.Muted)
-                }
-                if (on) VIcon(Icons.Filled.Check, Gz.TealDark, 20.dp)
-                else VIcon(Icons.AutoMirrored.Filled.KeyboardArrowRight, Gz.Muted, 18.dp)
+                Spacer(Modifier.height(7.dp))
+                Txt(
+                    t.desc, size = 11.sp, color = Gz.Muted, lineHeight = 17.sp,
+                    maxLines = 1, align = TextAlign.Right, mod = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(3.dp))
+                EnTxt(
+                    "${t.words.size} words · ${t.phrases.size} sentences", size = 10.sp, color = Gz.Muted,
+                    align = TextAlign.Right, mod = Modifier.fillMaxWidth()
+                )
             }
         }
 
