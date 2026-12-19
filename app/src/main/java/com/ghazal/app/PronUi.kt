@@ -2,6 +2,7 @@ package com.ghazal.app
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.media.MediaPlayer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -70,10 +71,56 @@ fun PronScreen(store: Store, tts: TtsEngine, onBack: () -> Unit) {
     var result by remember { mutableStateOf<PronResult?>(null) }
     var problem by remember { mutableStateOf("") }
     var denied by remember { mutableStateOf(false) }
+    var pendingRecord by remember { mutableStateOf(false) }
 
     val mic = remember { Mic(ctx) }
+    val recorder = remember { Recorder(ctx) }
+    var recording by remember { mutableStateOf(false) }
+    var take by remember { mutableStateOf<java.io.File?>(null) }
+    var player by remember { mutableStateOf<MediaPlayer?>(null) }
+
+    fun playTake(then: (() -> Unit)? = null) {
+        val f = take ?: return
+        try {
+            player?.release()
+        } catch (e: Exception) {
+        }
+        player = null
+        try {
+            val mp = MediaPlayer()
+            mp.setDataSource(f.absolutePath)
+            mp.setOnCompletionListener {
+                try {
+                    it.release()
+                } catch (e: Exception) {
+                }
+                then?.invoke()
+            }
+            mp.prepare()
+            mp.start()
+            player = mp
+        } catch (e: Exception) {
+        }
+    }
+
+    fun stopAll() {
+        try {
+            player?.stop()
+        } catch (e: Exception) {
+        }
+        try {
+            player?.release()
+        } catch (e: Exception) {
+        }
+        player = null
+    }
+
     DisposableEffect(Unit) {
-        onDispose { mic.stop() }
+        onDispose {
+            mic.stop()
+            recorder.cancel()
+            stopAll()
+        }
     }
     mic.onText = { text ->
         listening = false
@@ -95,13 +142,30 @@ fun PronScreen(store: Store, tts: TtsEngine, onBack: () -> Unit) {
         }
     }
 
+    fun startRecording() {
+        mic.stop()
+        listening = false
+        thinking = false
+        stopAll()
+        val ok = recorder.start()
+        recording = ok
+        if (!ok) problem = "مش قادر أستخدم المايك. اتأكد من الإذن وجرّب تاني."
+    }
+
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         denied = !granted
         if (granted) {
-            thinking = true
-            listening = true
             problem = ""
-            mic.start()
+            if (pendingRecord) {
+                pendingRecord = false
+                startRecording()
+            } else {
+                thinking = true
+                listening = true
+                mic.start()
+            }
+        } else {
+            pendingRecord = false
         }
     }
 
@@ -172,6 +236,61 @@ fun PronScreen(store: Store, tts: TtsEngine, onBack: () -> Unit) {
             size = 12.sp, weight = FontWeight.Bold, color = Gz.Muted,
             align = TextAlign.Center, mod = Modifier.fillMaxWidth()
         )
+
+        Spacer(Modifier.height(16.dp))
+        GCard(pad = 16.dp) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(Gz.TealLight),
+                    contentAlignment = Alignment.Center
+                ) { Txt("▶", size = 13.sp, weight = FontWeight.Bold, color = Gz.TealDark) }
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Txt("اسمع نفسك وقارن", size = 14.sp, weight = FontWeight.Bold)
+                    Txt("سجّل الجملة بصوتك، واسمعه وبعده النطق الصح", size = 10.sp, color = Gz.Muted)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            if (recording) {
+                Txt("بنسجّل... اتكلم وبعدين دوس وقف", size = 11.sp, color = Gz.Red, weight = FontWeight.Bold)
+                Spacer(Modifier.height(10.dp))
+                PBtn("وقف التسجيل", Modifier.fillMaxWidth(), bg = Gz.Red) {
+                    take = recorder.stop()
+                    recording = false
+                }
+            } else {
+                PBtn(
+                    if (take == null) "سجّل صوتك" else "سجّل تاني",
+                    Modifier.fillMaxWidth(),
+                    bg = Gz.TealLight, fg = Gz.TealDark
+                ) {
+                    val granted = ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+                        PackageManager.PERMISSION_GRANTED
+                    if (!granted) {
+                        pendingRecord = true
+                        permLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    } else {
+                        startRecording()
+                    }
+                }
+            }
+            val t = take
+            if (t != null) {
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PBtn("اسمع صوتك", Modifier.weight(1f), bg = Gz.Card, fg = Gz.Ink, borderColor = Gz.Line, size = 12.sp) {
+                        playTake()
+                    }
+                    PBtn("اسمع الصح", Modifier.weight(1f), bg = Gz.Card, fg = Gz.Ink, borderColor = Gz.Line, size = 12.sp) {
+                        tts.speak(target)
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                PBtn("قارن: صوتك ثم الصح", Modifier.fillMaxWidth(), size = 13.sp) {
+                    playTake { tts.speak(target) }
+                }
+            }
+        }
 
         if (denied) {
             Spacer(Modifier.height(12.dp))
