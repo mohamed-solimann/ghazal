@@ -106,6 +106,16 @@ jobs:
             adb exec-out screencap -p > shots/pron_take.png
             adb shell am force-stop com.ghazal.app
             sleep 1
+            adb shell am start -n com.ghazal.app/.MainActivity --es screen trackpick
+            sleep 8
+            adb exec-out screencap -p > shots/trackpick.png
+            adb shell am force-stop com.ghazal.app
+            sleep 1
+            adb shell am start -n com.ghazal.app/.MainActivity --es screen track --es track sales
+            sleep 8
+            adb exec-out screencap -p > shots/track.png
+            adb shell am force-stop com.ghazal.app
+            sleep 1
             adb shell am start -n com.ghazal.app/.MainActivity --es screen words
             sleep 8
             adb exec-out screencap -p > shots/words.png

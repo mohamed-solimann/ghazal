@@ -128,6 +128,18 @@ object StateJson {
         }
         out.put("saved", saved)
 
+        // the chosen field: the phone that picked one most recently wins; a blank one never overwrites
+        val lTrack = l.optString("track", "")
+        val rTrack = r.optString("track", "")
+        val lAt = l.optLong("trackAt", 0L)
+        val rAt = r.optLong("trackAt", 0L)
+        when {
+            rTrack.isBlank() -> { out.put("track", lTrack); out.put("trackAt", lAt) }
+            lTrack.isBlank() -> { out.put("track", rTrack); out.put("trackAt", rAt) }
+            rAt > lAt -> { out.put("track", rTrack); out.put("trackAt", rAt) }
+            else -> { out.put("track", lTrack); out.put("trackAt", lAt) }
+        }
+
         // a name the learner typed beats the default one
         val lName = l.optString("name", "")
         val rName = r.optString("name", "")

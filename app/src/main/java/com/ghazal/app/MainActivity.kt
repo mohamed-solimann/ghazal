@@ -58,6 +58,8 @@ sealed class Route {
     object Words : Route()
     object Pron : Route()
     object Placement : Route()
+    object TrackPick : Route()
+    object Track : Route()
     data class CertR(val id: String) : Route()
 }
 
@@ -77,6 +79,7 @@ class MainActivity : ComponentActivity() {
         Pron.load(this)
 
         val startScreen = intent?.getStringExtra("screen") ?: "home"
+        val startTrack = intent?.getStringExtra("track")
         val startLesson = intent?.getStringExtra("lesson")
         val startStep = intent?.getIntExtra("step", 0) ?: 0
         val startCert = intent?.getStringExtra("cert")
@@ -84,7 +87,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             GhazalTheme {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    AppRoot(course, store, tts, startScreen, startLesson, startStep, sync = sync, startCert = startCert)
+                    AppRoot(course, store, tts, startScreen, startLesson, startStep, sync = sync, startCert = startCert, startTrack = startTrack)
                 }
             }
         }
@@ -105,7 +108,8 @@ fun AppRoot(
     startLesson: String? = null,
     startStep: Int = 0,
     sync: Syncer,
-    startCert: String? = null
+    startCert: String? = null,
+    startTrack: String? = null
 ) {
     var route by remember {
         mutableStateOf<Route>(
@@ -118,6 +122,8 @@ fun AppRoot(
                 startScreen == "profile" -> Route.Profile
                 startScreen == "pron" -> Route.Pron
                 startScreen == "placement" -> Route.Placement
+                startScreen == "track" -> Route.Track
+                startScreen == "trackpick" -> Route.TrackPick
                 startScreen == "words" -> Route.Words
                 startScreen == "cert" -> Route.CertR(startCert ?: "first")
                 !store.state.placementDone -> Route.Placement
@@ -126,6 +132,8 @@ fun AppRoot(
         )
     }
     var toast by remember { mutableStateOf<String?>(null) }
+    val appCtx = androidx.compose.ui.platform.LocalContext.current
+    val tracks = remember { loadTracks(appCtx) }
     val speak: (String) -> Unit = { tts.speak(it) }
 
     LaunchedEffect(toast) {
@@ -146,12 +154,14 @@ fun AppRoot(
             is Route.QuizR -> Route.LessonR(r.id)
             is Route.UnitR -> Route.Levels
             is Route.CertR -> Route.Profile
+            is Route.TrackPick -> if (store.state.track.isBlank()) Route.Home else Route.Track
+            is Route.Track -> Route.Home
             else -> Route.Home
         }
     }
 
     val showNav = route !is Route.LessonR && route !is Route.QuizR && route !is Route.CertR &&
-        route !is Route.Pron && route !is Route.Placement
+        route !is Route.Pron && route !is Route.Placement && route !is Route.TrackPick
     Box(Modifier.fillMaxSize().background(Gz.Sand)) {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).padding(bottom = if (showNav) 78.dp else 0.dp)) {
@@ -163,7 +173,8 @@ fun AppRoot(
                         onOpenUnit = { route = Route.UnitR(it) },
                         onLevels = { route = Route.Levels },
                         onReview = { route = Route.Review },
-                        onPron = { route = Route.Pron }
+                        onPron = { route = Route.Pron },
+                        onTrack = { route = Route.Track }
                     )
                     is Route.Levels -> LevelsScreen(course, store) { route = Route.UnitR(it) }
                     is Route.UnitR -> {
@@ -213,7 +224,35 @@ fun AppRoot(
                     is Route.Pron -> PronScreen(store, tts) { route = Route.Home }
                     is Route.Placement -> PlacementScreen(course, store) { unit ->
                         store.setPlacement(unit)
-                        route = Route.Home
+                        route = if (store.state.track.isBlank()) Route.TrackPick else Route.Home
+                    }
+                    is Route.TrackPick -> TrackPickScreen(
+                        tracks = tracks,
+                        current = store.state.track,
+                        onPick = { t ->
+                            store.setTrack(t.id, trackCards(t))
+                            toast = "مجالك بقى ${t.ar}"
+                            route = Route.Home
+                        },
+                        onSkip = { route = Route.Home }
+                    )
+                    is Route.Track -> {
+                        val tr = trackById(tracks, startTrack ?: store.state.track)
+                        if (tr == null) TrackPickScreen(
+                            tracks = tracks,
+                            current = "",
+                            onPick = { t ->
+                                store.setTrack(t.id, trackCards(t))
+                                route = Route.Track
+                            },
+                            onSkip = { route = Route.Home }
+                        ) else TrackScreen(
+                            track = tr,
+                            store = store,
+                            speak = speak,
+                            onBack = { route = Route.Home },
+                            onChange = { route = Route.TrackPick }
+                        )
                     }
                     is Route.CertR -> {
                         val badge = BADGES.firstOrNull { it.id == r.id } ?: BADGES.first()

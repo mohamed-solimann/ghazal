@@ -42,6 +42,8 @@ class AppState {
     var xpBase: Int = 0
     var placementDone: Boolean = false
     var startUnit: Int = 1
+    var track: String = ""
+    var trackAt: Long = 0L
     val xpEvents: MutableMap<String, Int> = mutableMapOf()
     val days: MutableMap<String, Int> = mutableMapOf()
     val lessons: MutableMap<String, LessonRec> = mutableMapOf()
@@ -55,6 +57,7 @@ class AppState {
         n.xp = xp; n.streak = streak; n.best = best; n.goal = goal; n.lastDay = lastDay
         n.name = name; n.speakMeaning = speakMeaning; n.xpBase = xpBase
         n.placementDone = placementDone; n.startUnit = startUnit
+        n.track = track; n.trackAt = trackAt
         n.xpEvents.putAll(xpEvents)
         n.days.putAll(days); n.lessons.putAll(lessons); n.cards.putAll(cards); n.badges.addAll(badges)
         n.badgeDates.putAll(badgeDates); n.saved.putAll(saved)
@@ -129,6 +132,8 @@ class Store(private val ctx: Context) {
         s.xpBase = o.optInt("xpBase", 0)
         s.placementDone = o.optBoolean("placementDone", false)
         s.startUnit = o.optInt("startUnit", 1).coerceAtLeast(1)
+        s.track = o.optString("track", "")
+        s.trackAt = o.optLong("trackAt", 0L)
         o.optJSONObject("xpEvents")?.let { d ->
             d.keys().forEach { k -> s.xpEvents[k] = d.optInt(k, 0) }
         }
@@ -188,6 +193,8 @@ class Store(private val ctx: Context) {
         o.put("xpBase", state.xpBase)
         o.put("placementDone", state.placementDone)
         o.put("startUnit", state.startUnit)
+        o.put("track", state.track)
+        o.put("trackAt", state.trackAt)
         val xe = JSONObject()
         state.xpEvents.forEach { (k, v) -> xe.put(k, v) }
         o.put("xpEvents", xe)
@@ -291,6 +298,14 @@ class Store(private val ctx: Context) {
     }
 
     fun savedWords(): List<SavedWord> = state.saved.values.sortedByDescending { it.added }
+
+    /** the learner picked a field: remember it, and let its words join the review cards */
+    fun setTrack(id: String, vocab: List<Word> = emptyList()) {
+        state.track = id
+        state.trackAt = System.currentTimeMillis()
+        if (vocab.isNotEmpty()) ensureCards(vocab)
+        save()
+    }
 
     fun setPlacement(unit: Int) {
         state.placementDone = true

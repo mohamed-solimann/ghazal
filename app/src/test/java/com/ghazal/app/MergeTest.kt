@@ -137,4 +137,19 @@ class MergeTest {
         assertTrue(m.getJSONObject("lessons").getJSONObject("u1l1").getBoolean("done"))
         assertEquals(1, m.getJSONArray("badges").length())
     }
+
+    @Test
+    fun theChosenFieldSurvivesAMergeAndTheNewestChoiceWins() {
+        val a = phone()
+        val b = phone()
+        a.put("track", "telecom"); a.put("trackAt", 1000L)
+        b.put("track", "sales"); b.put("trackAt", 2000L)
+        // the newer pick wins, whichever side it came from
+        assertEquals("sales", StateJson.merge(a, b).getString("track"))
+        assertEquals("sales", StateJson.merge(b, a).getString("track"))
+        // a phone that never picked a field cannot erase the other phone's choice
+        val blank = phone()
+        assertEquals("telecom", StateJson.merge(a, blank).getString("track"))
+        assertEquals("telecom", StateJson.merge(blank, a).getString("track"))
+    }
 }
