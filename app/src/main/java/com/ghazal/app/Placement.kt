@@ -25,9 +25,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -207,11 +207,11 @@ fun PlaceIntroScreen(onStart: () -> Unit, onSkip: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(Modifier.height(46.dp))
-        Box(
-            Modifier.size(86.dp).clip(RoundedCornerShape(26.dp))
-                .background(Brush.linearGradient(listOf(Gz.Teal, Gz.TealDark))),
-            contentAlignment = Alignment.Center
-        ) { VIcon(Icons.Filled.Star, Color.White, 40.dp) }
+        Image(
+            painter = painterResource(R.drawable.intro_mark),
+            contentDescription = null,
+            modifier = Modifier.size(86.dp)
+        )
 
         Spacer(Modifier.height(20.dp))
         Txt("قبل ما نبدأ", size = 26.sp, weight = FontWeight.Bold, align = TextAlign.Center)
