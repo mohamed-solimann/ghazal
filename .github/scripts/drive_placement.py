@@ -127,7 +127,16 @@ def main():
     if tap_text(f"ابدأ من الوحدة {named}") is None:
         print("FAIL: could not tap the start button")
         return 1
-    time.sleep(2.5)
+    # after the test the app asks for a field, then lands on home
+    for _ in range(5):
+        time.sleep(1.5)
+        t = texts(dump())
+        if any("أهلاً بيك" in x for x in t):
+            break
+        if any("مجالك إيه" in x for x in t):
+            tap_text("الاتصالات والشبكات")
+            tap_text("ابدأ بمجالي")
+    time.sleep(2.0)
     shot("run_home.png")
     home = texts(dump())
     print("home screen:", home[:25])
