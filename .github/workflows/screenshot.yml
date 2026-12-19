@@ -139,6 +139,9 @@ jobs:
             adb shell am start -n com.ghazal.app/.MainActivity --es screen cert --es cert words50
             sleep 8
             adb exec-out screencap -p > shots/cert.png
+            adb shell am force-stop com.ghazal.app
+            sleep 1
+            python3 .github/scripts/drive_placement.py app/build/outputs/apk/debug/app-debug.apk shots || echo "DRIVER_EXIT=$?"
             ls -la shots
 
       - uses: actions/upload-artifact@v4

@@ -38,9 +38,22 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+/**
+ * Where the learner continues. The placement result moves the starting unit, so a learner who
+ * scored into unit 5 must not be sent back to unit 1.
+ */
+fun nextLesson(course: Course, store: Store): Lesson {
+    val all = course.allLessons()
+    val from = store.state.startUnit
+    val later = all.filter { (course.unitOf(it.id)?.num ?: 1) >= from }
+    return later.firstOrNull { !store.lessonDone(it.id) }
+        ?: all.firstOrNull { !store.lessonDone(it.id) }
+        ?: all.last()
+}
+
 @Composable
 fun HeroCard(course: Course, store: Store, onOpenLesson: (String) -> Unit, onReview: () -> Unit) {
-    val next = course.allLessons().firstOrNull { !store.lessonDone(it.id) } ?: course.allLessons().last()
+    val next = nextLesson(course, store)
     val unit = course.unitOf(next.id)
     val goalPct = (store.todayXp().toFloat() / store.state.goal.toFloat()).coerceIn(0f, 1f)
     val due = store.dueCards().size
