@@ -115,7 +115,8 @@ fun TrackPickScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     EnTxt(
-                        t.en.split(" ").take(2).joinToString("") { s -> s.take(1) },
+                        t.en.split(" ").mapNotNull { w -> w.firstOrNull { it.isLetter() } }
+                            .take(2).joinToString("").uppercase(),
                         size = 12.sp, weight = FontWeight.Bold,
                         color = if (on) androidx.compose.ui.graphics.Color.White else Gz.TealDark
                     )
@@ -124,7 +125,10 @@ fun TrackPickScreen(
                 Column(Modifier.weight(1f)) {
                     Txt(t.ar, size = 14.sp, weight = FontWeight.Bold)
                     Spacer(Modifier.height(2.dp))
-                    Txt(t.desc, size = 11.sp, color = Gz.Muted, lineHeight = 17.sp)
+                    Txt(
+                        t.desc, size = 11.sp, color = Gz.Muted, lineHeight = 17.sp,
+                        align = TextAlign.Start, mod = Modifier.fillMaxWidth()
+                    )
                     Spacer(Modifier.height(3.dp))
                     EnTxt("${t.words.size} words · ${t.phrases.size} sentences", size = 10.sp, color = Gz.Muted)
                 }
@@ -207,9 +211,15 @@ fun TrackScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
-                    EnTxt(p.en, size = 13.sp, weight = FontWeight.Bold)
+                    EnTxt(
+                        p.en, size = 13.sp, weight = FontWeight.Bold,
+                        align = TextAlign.Start, mod = Modifier.fillMaxWidth()
+                    )
                     Spacer(Modifier.height(3.dp))
-                    Txt(p.ar, size = 12.sp, color = Gz.Muted)
+                    Txt(
+                        p.ar, size = 12.sp, color = Gz.Muted,
+                        align = TextAlign.Start, mod = Modifier.fillMaxWidth()
+                    )
                 }
                 Spacer(Modifier.width(8.dp))
                 VIcon(Icons.Filled.PlayArrow, Gz.Teal, 18.dp)
@@ -224,17 +234,26 @@ fun TrackScreen(
                     .clickable { speak(w.en) }.padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
+                    Row(
+                        Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Start
+                    ) {
                         EnTxt(w.en, size = 14.sp, weight = FontWeight.Bold)
                         Spacer(Modifier.width(8.dp))
                         Txt(w.ar, size = 12.sp, color = Gz.TealDark, weight = FontWeight.Bold)
                     }
                     if (w.ex.isNotBlank()) {
                         Spacer(Modifier.height(3.dp))
-                        EnTxt(w.ex, size = 11.sp, color = Gz.Muted)
+                        EnTxt(
+                            w.ex, size = 11.sp, color = Gz.Muted,
+                            align = TextAlign.Start, mod = Modifier.fillMaxWidth()
+                        )
                         Spacer(Modifier.height(2.dp))
-                        Txt(w.exAr, size = 11.sp, color = Gz.Muted, lineHeight = 16.sp)
+                        Txt(
+                            w.exAr, size = 11.sp, color = Gz.Muted, lineHeight = 16.sp,
+                            align = TextAlign.Start, mod = Modifier.fillMaxWidth()
+                        )
                     }
                 }
                 Spacer(Modifier.width(8.dp))
