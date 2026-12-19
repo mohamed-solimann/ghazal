@@ -128,14 +128,17 @@ def main():
         print("FAIL: could not tap the start button")
         return 1
     # after the test the app asks for a field, then lands on home
-    for _ in range(5):
+    for _ in range(3):
         time.sleep(1.5)
         t = texts(dump())
         if any("أهلاً بيك" in x for x in t):
             break
         if any("مجالك إيه" in x for x in t):
-            tap_text("الاتصالات والشبكات")
-            tap_text("ابدأ بمجالي")
+            tap_text("الاتصالات والشبكات", timeout=6)
+            for _ in range(3):
+                sh("adb shell input swipe 160 520 160 200 260")
+                time.sleep(0.5)
+            tap_text("ابدأ بمجالي", timeout=6)
     time.sleep(2.0)
     shot("run_home.png")
     home = texts(dump())
