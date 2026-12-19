@@ -118,8 +118,10 @@ fun TalkPickScreen(scenes: List<TalkScene>, onPick: (TalkScene) -> Unit, onBack:
                 Column(Modifier.weight(1f)) {
                     Txt(s.ar, size = 14.sp, weight = FontWeight.Bold)
                     Spacer(Modifier.height(2.dp))
-                    Txt(s.desc, size = 11.sp, color = Gz.Muted, lineHeight = 17.sp, align = TextAlign.Right,
-                        mod = Modifier.fillMaxWidth())
+                    Txt(
+                        s.desc, size = 11.sp, color = Gz.Muted, lineHeight = 17.sp,
+                        maxLines = 1, align = TextAlign.Right, mod = Modifier.fillMaxWidth()
+                    )
                     Spacer(Modifier.height(3.dp))
                     EnTxt("${s.turns.size} questions", size = 10.sp, color = Gz.Muted)
                 }
