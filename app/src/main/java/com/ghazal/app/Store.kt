@@ -40,6 +40,8 @@ class AppState {
     var name: String = "محمد"
     var speakMeaning: Boolean = false
     var xpBase: Int = 0
+    var placementDone: Boolean = false
+    var startUnit: Int = 1
     val xpEvents: MutableMap<String, Int> = mutableMapOf()
     val days: MutableMap<String, Int> = mutableMapOf()
     val lessons: MutableMap<String, LessonRec> = mutableMapOf()
@@ -52,6 +54,7 @@ class AppState {
         val n = AppState()
         n.xp = xp; n.streak = streak; n.best = best; n.goal = goal; n.lastDay = lastDay
         n.name = name; n.speakMeaning = speakMeaning; n.xpBase = xpBase
+        n.placementDone = placementDone; n.startUnit = startUnit
         n.xpEvents.putAll(xpEvents)
         n.days.putAll(days); n.lessons.putAll(lessons); n.cards.putAll(cards); n.badges.addAll(badges)
         n.badgeDates.putAll(badgeDates); n.saved.putAll(saved)
@@ -124,6 +127,8 @@ class Store(private val ctx: Context) {
         s.name = o.optString("name", "محمد").ifBlank { "محمد" }
         s.speakMeaning = o.optBoolean("speakMeaning", false)
         s.xpBase = o.optInt("xpBase", 0)
+        s.placementDone = o.optBoolean("placementDone", false)
+        s.startUnit = o.optInt("startUnit", 1).coerceAtLeast(1)
         o.optJSONObject("xpEvents")?.let { d ->
             d.keys().forEach { k -> s.xpEvents[k] = d.optInt(k, 0) }
         }
@@ -181,6 +186,8 @@ class Store(private val ctx: Context) {
         o.put("v", 2)
         o.put("xp", state.xpBase + state.xpEvents.values.sum())
         o.put("xpBase", state.xpBase)
+        o.put("placementDone", state.placementDone)
+        o.put("startUnit", state.startUnit)
         val xe = JSONObject()
         state.xpEvents.forEach { (k, v) -> xe.put(k, v) }
         o.put("xpEvents", xe)
@@ -284,6 +291,12 @@ class Store(private val ctx: Context) {
     }
 
     fun savedWords(): List<SavedWord> = state.saved.values.sortedByDescending { it.added }
+
+    fun setPlacement(unit: Int) {
+        state.placementDone = true
+        state.startUnit = unit.coerceAtLeast(1)
+        save()
+    }
 
     fun setSpeakMeaning(on: Boolean) {
         state.speakMeaning = on

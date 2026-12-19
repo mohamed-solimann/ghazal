@@ -57,6 +57,7 @@ sealed class Route {
     object Profile : Route()
     object Words : Route()
     object Pron : Route()
+    object Placement : Route()
     data class CertR(val id: String) : Route()
 }
 
@@ -108,16 +109,18 @@ fun AppRoot(
 ) {
     var route by remember {
         mutableStateOf<Route>(
-            when (startScreen) {
-                "levels" -> Route.Levels
-                "unit" -> Route.UnitR(course.a1.units.first().id)
-                "lesson" -> Route.LessonR(startLesson ?: course.allLessons().first().id, startStep)
-                "quiz" -> Route.QuizR(course.allLessons().first().id)
-                "review" -> Route.Review
-                "profile" -> Route.Profile
-                "pron" -> Route.Pron
-                "words" -> Route.Words
-                "cert" -> Route.CertR(startCert ?: "first")
+            when {
+                startScreen == "levels" -> Route.Levels
+                startScreen == "unit" -> Route.UnitR(course.a1.units.first().id)
+                startScreen == "lesson" -> Route.LessonR(startLesson ?: course.allLessons().first().id, startStep)
+                startScreen == "quiz" -> Route.QuizR(course.allLessons().first().id)
+                startScreen == "review" -> Route.Review
+                startScreen == "profile" -> Route.Profile
+                startScreen == "pron" -> Route.Pron
+                startScreen == "placement" -> Route.Placement
+                startScreen == "words" -> Route.Words
+                startScreen == "cert" -> Route.CertR(startCert ?: "first")
+                !store.state.placementDone -> Route.Placement
                 else -> Route.Home
             }
         )
@@ -147,7 +150,8 @@ fun AppRoot(
         }
     }
 
-    val showNav = route !is Route.LessonR && route !is Route.QuizR && route !is Route.CertR && route !is Route.Pron
+    val showNav = route !is Route.LessonR && route !is Route.QuizR && route !is Route.CertR &&
+        route !is Route.Pron && route !is Route.Placement
     Box(Modifier.fillMaxSize().background(Gz.Sand)) {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).padding(bottom = if (showNav) 78.dp else 0.dp)) {
@@ -207,6 +211,10 @@ fun AppRoot(
                         onReset = { route = Route.Home })
                     is Route.Words -> WordsScreen(course, store, tts, speak)
                     is Route.Pron -> PronScreen(store, tts) { route = Route.Home }
+                    is Route.Placement -> PlacementScreen(course, store) { unit ->
+                        store.setPlacement(unit)
+                        route = Route.Home
+                    }
                     is Route.CertR -> {
                         val badge = BADGES.firstOrNull { it.id == r.id } ?: BADGES.first()
                         CertificateScreen(
