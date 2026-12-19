@@ -109,7 +109,8 @@ fun HomeScreen(
     onLevels: () -> Unit,
     onReview: () -> Unit,
     onPron: () -> Unit,
-    onTrack: () -> Unit
+    onTrack: () -> Unit,
+    onTalk: () -> Unit
 ) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         BrandRow(store.state.streak, store.state.xp)
@@ -161,6 +162,23 @@ fun HomeScreen(
                     Txt("تدريب النطق", size = 14.sp, weight = FontWeight.Bold)
                     Spacer(Modifier.height(2.dp))
                     Txt("قول الجملة، ونقولك أنهي صوت غلط وليه", size = 11.sp, color = Gz.Muted)
+                }
+                VIcon(Icons.AutoMirrored.Filled.KeyboardArrowRight, Gz.Teal, 18.dp)
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+        GCard(pad = 16.dp, mod = Modifier.clickable { onTalk() }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Gz.TealLight),
+                    contentAlignment = Alignment.Center
+                ) { VIcon(Icons.Filled.Mic, Gz.TealDark, 20.dp) }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Txt("اتكلم", size = 14.sp, weight = FontWeight.Bold)
+                    Spacer(Modifier.height(2.dp))
+                    Txt("مواقف حقيقية، والتطبيق بيرد عليك بالصوت", size = 11.sp, color = Gz.Muted)
                 }
                 VIcon(Icons.AutoMirrored.Filled.KeyboardArrowRight, Gz.Teal, 18.dp)
             }

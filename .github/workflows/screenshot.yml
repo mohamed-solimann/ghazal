@@ -116,6 +116,16 @@ jobs:
             adb exec-out screencap -p > shots/track.png
             adb shell am force-stop com.ghazal.app
             sleep 1
+            adb shell am start -n com.ghazal.app/.MainActivity --es screen talk
+            sleep 8
+            adb exec-out screencap -p > shots/talk.png
+            adb shell am force-stop com.ghazal.app
+            sleep 1
+            adb shell am start -n com.ghazal.app/.MainActivity --es screen talkr --es scene interview
+            sleep 9
+            adb exec-out screencap -p > shots/talk_scene.png
+            adb shell am force-stop com.ghazal.app
+            sleep 1
             adb shell am start -n com.ghazal.app/.MainActivity --es screen words
             sleep 8
             adb exec-out screencap -p > shots/words.png
