@@ -131,6 +131,26 @@ jobs:
             adb exec-out screencap -p > shots/placeintro.png
             adb shell am force-stop com.ghazal.app
             sleep 1
+            adb shell am start -n com.ghazal.app/.MainActivity --es screen home --es theme warm
+            sleep 8
+            adb exec-out screencap -p > shots/warm_home.png
+            adb shell am force-stop com.ghazal.app
+            sleep 1
+            adb shell am start -n com.ghazal.app/.MainActivity --es screen lesson --es theme warm
+            sleep 8
+            adb exec-out screencap -p > shots/warm_lesson.png
+            adb shell am force-stop com.ghazal.app
+            sleep 1
+            adb shell am start -n com.ghazal.app/.MainActivity --es screen home --es theme play
+            sleep 8
+            adb exec-out screencap -p > shots/play_home.png
+            adb shell am force-stop com.ghazal.app
+            sleep 1
+            adb shell am start -n com.ghazal.app/.MainActivity --es screen lesson --es theme play
+            sleep 8
+            adb exec-out screencap -p > shots/play_lesson.png
+            adb shell am force-stop com.ghazal.app
+            sleep 1
             adb shell am start -n com.ghazal.app/.MainActivity --es screen words
             sleep 8
             adb exec-out screencap -p > shots/words.png

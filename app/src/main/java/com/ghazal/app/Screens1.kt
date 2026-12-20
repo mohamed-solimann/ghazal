@@ -60,7 +60,7 @@ fun HeroCard(course: Course, store: Store, onOpenLesson: (String) -> Unit, onRev
 
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF15806F), Gz.Teal, Gz.TealDark)))
+            .background(Brush.linearGradient(listOf(Gz.HeroTop, Gz.Teal, Gz.TealDark)))
             .padding(20.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

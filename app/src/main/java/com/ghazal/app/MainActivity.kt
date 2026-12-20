@@ -82,6 +82,7 @@ class MainActivity : ComponentActivity() {
         Pron.load(this)
 
         val startScreen = intent?.getStringExtra("screen") ?: "home"
+        applyTheme(intent?.getStringExtra("theme") ?: "default")
         val startTrack = intent?.getStringExtra("track")
         val startTalk = intent?.getStringExtra("scene")
         val startLesson = intent?.getStringExtra("lesson")

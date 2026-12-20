@@ -178,7 +178,7 @@ fun GCard(
     pad: Dp = 16.dp,
     bg: Color = Gz.Card,
     borderColor: Color = Gz.Line,
-    radius: Dp = 20.dp,
+    radius: Dp = Gz.Radius,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(
@@ -202,7 +202,7 @@ fun PBtn(
     padV: Dp = 14.dp,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(Gz.BtnRadius)
     var m = mod.clip(shape).background(bg).clickable { onClick() }
     if (borderColor != null) m = m.border(1.5.dp, borderColor, shape)
     Box(m.padding(horizontal = 16.dp, vertical = padV), contentAlignment = Alignment.Center) {
