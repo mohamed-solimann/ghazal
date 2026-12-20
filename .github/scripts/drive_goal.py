@@ -63,39 +63,43 @@ def tap_node(match, timeout=8):
     return False
 
 
+def start(extra=""):
+    """a fresh process every time: without the force-stop the running app just comes back to front"""
+    sh(f"adb shell am force-stop {PKG}")
+    time.sleep(1)
+    sh(f"adb shell am start -n {PKG}/.MainActivity {extra}")
+    time.sleep(5)
+
+
 def main():
     sh(f"adb shell pm clear {PKG}")
     sh("adb shell pm grant com.ghazal.app android.permission.POST_NOTIFICATIONS")
     time.sleep(1)
 
-    sh(f"adb shell am start -n {PKG}/.MainActivity --es screen home")
-    time.sleep(5)
+    start("--es screen home")
     shot("goal_zero.png")
     print("start:", texts()[:8])
 
-    sh(f"adb shell am start -n {PKG}/.MainActivity --es screen lesson")
+    start("--es screen lesson")
     print("studying 70s in a lesson ...")
     time.sleep(70)
-    sh(f"adb shell am start -n {PKG}/.MainActivity --es screen home")
-    time.sleep(4)
+    start("--es screen home")
     shot("goal_after_study.png")
     print("after study:", texts()[:8])
 
-    sh(f"adb shell am start -n {PKG}/.MainActivity --es screen home --ei studySeconds 600")
-    time.sleep(4)
+    start("--es screen home --ei studySeconds 600")
     shot("goal_done.png")
     t = texts()
     print("after goal:", t[:8])
 
-    sh(f"adb shell am start -n {PKG}/.MainActivity --es screen profile")
-    time.sleep(4)
+    start("--es screen profile")
     on = tap_node(lambda n: n.get("class", "").endswith("Switch"))
     print("reminder switch tapped:", on)
     time.sleep(1)
     shot("reminder_settings.png")
     print("settings:", [x for x in texts() if "تذكير" in x or "هنفكّرك" in x or "مقفول" in x])
 
-    sh(f"adb shell am start -n {PKG}/.MainActivity --es screen home --ei remindInSec 45")
+    start("--es screen home --ei remindInSec 45")
     print("waiting for the reminder ...")
     time.sleep(55)
     sh("adb shell cmd statusbar expand-notifications")
