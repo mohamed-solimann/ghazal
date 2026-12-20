@@ -118,12 +118,25 @@ def main():
     shot("reminder_settings.png")
     print("settings:", [x for x in texts() if "تذكير" in x or "هنفكّرك" in x or "مقفول" in x])
 
+    # 1) does the receiver itself put a notification up? that separates the alarm from the notification
+    sh("adb logcat -c")
+    sh(f"adb shell am broadcast -n {PKG}/.ReminderReceiver")
+    time.sleep(6)
+    print("alarm:", sh("adb shell dumpsys alarm | grep -i -B2 -A2 ghazal").stdout[:800])
+    sh("adb shell cmd statusbar expand-notifications")
+    time.sleep(2)
+    shot("reminder_broadcast.png")
+    sh("adb shell cmd statusbar collapse")
+    sh("adb shell cmd notification post-dismiss-all 2>/dev/null || true")
+
+    # 2) the real path: the app schedules the alarm itself
     start("--es screen home --ei remindInSec 45")
     print("waiting for the reminder ...")
-    time.sleep(55)
+    time.sleep(90)
     sh("adb shell cmd statusbar expand-notifications")
     time.sleep(2)
     shot("reminder_notification.png")
+    print("logcat:", sh("adb logcat -d -t 300 | grep -iE 'ghazal|reminder|alarm' | tail -30").stdout[:1500])
     sh("adb shell dumpsys notification --noredact | grep -A3 com.ghazal.app | head -20 > /tmp/notif.txt")
     print(sh("cat /tmp/notif.txt").stdout[:600])
     return 0
