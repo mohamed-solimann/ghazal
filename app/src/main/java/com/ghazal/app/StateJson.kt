@@ -56,8 +56,8 @@ object StateJson {
 
         // minutes studied: keep the bigger day so two phones add up rather than overwrite
         val study = copy(l.getJSONObject("studySec"))
-        val rs = r.getJSONObject("studySec")
-        rs.keys().forEach { k -> study.put(k, maxOf(study.optInt(k, 0), rs.optInt(k, 0))) }
+        val rstudy = r.getJSONObject("studySec")
+        rstudy.keys().forEach { k -> study.put(k, maxOf(study.optInt(k, 0), rstudy.optInt(k, 0))) }
         out.put("studySec", study)
 
         // lessons: done stays done, the best score wins, attempts is the bigger count
