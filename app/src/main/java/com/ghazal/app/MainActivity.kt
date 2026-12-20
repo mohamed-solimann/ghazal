@@ -81,7 +81,7 @@ class MainActivity : ComponentActivity() {
         store.ensureCards(course.vocab())
         Pron.load(this)
 
-        val startScreen = intent?.getStringExtra("screen") ?: "home"
+        val startScreen = intent?.getStringExtra("screen") ?: ""
         applyTheme(intent?.getStringExtra("theme") ?: "play")
         val startTrack = intent?.getStringExtra("track")
         val startTalk = intent?.getStringExtra("scene")
