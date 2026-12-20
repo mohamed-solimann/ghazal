@@ -71,6 +71,16 @@ def start(extra=""):
     time.sleep(5)
 
 
+def shade(name):
+    """wake the phone and lift the keyguard first: on a locked screen the shade hides private notifications"""
+    sh("adb shell input keyevent KEYCODE_WAKEUP")
+    sh("adb shell wm dismiss-keyguard")
+    time.sleep(1)
+    sh("adb shell cmd statusbar expand-notifications")
+    time.sleep(3)
+    shot(name)
+
+
 def main():
     sh(f"adb shell pm clear {PKG}")
     sh("adb shell pm grant com.ghazal.app android.permission.POST_NOTIFICATIONS")
@@ -123,9 +133,7 @@ def main():
     sh(f"adb shell am broadcast -n {PKG}/.ReminderReceiver")
     time.sleep(6)
     print("alarm:", sh("adb shell dumpsys alarm | grep -i -B2 -A2 ghazal").stdout[:800])
-    sh("adb shell cmd statusbar expand-notifications")
-    time.sleep(2)
-    shot("reminder_broadcast.png")
+    shade("reminder_broadcast.png")
     sh("adb shell cmd statusbar collapse")
     sh("adb shell cmd notification post-dismiss-all 2>/dev/null || true")
 
@@ -133,9 +141,7 @@ def main():
     start("--es screen home --ei remindInSec 45")
     print("waiting for the reminder ...")
     time.sleep(90)
-    sh("adb shell cmd statusbar expand-notifications")
-    time.sleep(2)
-    shot("reminder_notification.png")
+    shade("reminder_notification.png")
     print("logcat:", sh("adb logcat -d -t 300 | grep -iE 'ghazal|reminder|alarm' | tail -30").stdout[:1500])
     sh("adb shell dumpsys notification --noredact | grep -A3 com.ghazal.app | head -20 > /tmp/notif.txt")
     print(sh("cat /tmp/notif.txt").stdout[:600])
