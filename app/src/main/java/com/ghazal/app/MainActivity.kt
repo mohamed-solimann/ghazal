@@ -120,6 +120,7 @@ fun AppRoot(
     var route by remember {
         mutableStateOf<Route>(
             when {
+                startScreen == "home" -> Route.Home
                 startScreen == "levels" -> Route.Levels
                 startScreen == "unit" -> Route.UnitR(course.a1.units.first().id)
                 startScreen == "lesson" -> Route.LessonR(startLesson ?: course.allLessons().first().id, startStep)
