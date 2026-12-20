@@ -629,6 +629,8 @@ fun ProfileScreen(
             }
         }
         SectionHead("إعدادات")
+        ReminderCard(store)
+        Spacer(Modifier.height(10.dp))
         GCard(pad = 14.dp) {
             Txt("الاسم على الشهادات", size = 13.sp, weight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))

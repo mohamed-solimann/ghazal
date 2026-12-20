@@ -130,22 +130,24 @@ fun HomeScreen(
         HeroCard(course, store, onOpenLesson, onReview)
         StatTiles(store, course)
 
-        val goalPct = (store.todayXp().toFloat() / store.state.goal.toFloat()).coerceIn(0f, 1f)
-        SectionHead("خطة النهارده") {
+        val minutesDone = store.goalMinutesDone()
+        val goalPct = (minutesDone.toFloat() / store.goalMinutes.toFloat()).coerceIn(0f, 1f)
+        SectionHead("هدف النهارده") {
             Box(Modifier.clip(RoundedCornerShape(50)).background(Gz.TealLight).padding(horizontal = 10.dp, vertical = 4.dp)) {
-                EnTxt("${store.todayXp()} / ${store.state.goal} XP", size = 11.sp, weight = FontWeight.Bold, color = Gz.TealDark)
+                Txt("$minutesDone / ${store.goalMinutes} دقايق", size = 11.sp, weight = FontWeight.Bold, color = Gz.TealDark)
             }
         }
         GCard(pad = 16.dp) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Txt(
-                        if (goalPct >= 1f) "هدف النهارده اكتمل" else "فاضل ${store.state.goal - store.todayXp()} نقطة على الهدف",
+                        if (store.goalMet()) "هدف النهارده اكتمل — السلسلة زادت"
+                        else "فاضل ${store.goalMinutes - minutesDone} دقيقة على هدف النهارده",
                         size = 14.sp, weight = FontWeight.Bold
                     )
                     Spacer(Modifier.height(2.dp))
                     Txt(
-                        "${store.dueCards().size} كلمة مستنية مراجعة · ${course.vocab().size} كلمة في البنك",
+                        "سلسلة ${store.state.streak} يوم · ${store.dueCards().size} كلمة مستنية مراجعة",
                         size = 11.sp, color = Gz.Muted
                     )
                 }

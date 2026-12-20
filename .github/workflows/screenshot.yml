@@ -162,6 +162,8 @@ jobs:
             adb shell am force-stop com.ghazal.app
             sleep 1
             python3 .github/scripts/drive_placement.py app/build/outputs/apk/debug/app-debug.apk shots || echo "DRIVER_EXIT=$?"
+            python3 .github/scripts/drive_goal.py shots || echo "GOAL_EXIT=$?"
+
             ls -la shots
 
       - uses: actions/upload-artifact@v4

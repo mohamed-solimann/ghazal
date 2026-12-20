@@ -22,7 +22,7 @@ object StateJson {
             // an old install carried one running number; keep it as a base so it is counted once
             c.put("xpBase", c.optInt("xp", 0))
         }
-        listOf("days", "lessons", "cards", "badgeDates", "saved").forEach {
+        listOf("days", "lessons", "cards", "badgeDates", "saved", "studySec").forEach {
             if (c.optJSONObject(it) == null) c.put(it, JSONObject())
         }
         if (c.optJSONArray("badges") == null) c.put("badges", JSONArray())
@@ -53,6 +53,12 @@ object StateJson {
         val rd = r.getJSONObject("days")
         rd.keys().forEach { k -> days.put(k, maxOf(days.optInt(k, 0), rd.optInt(k, 0))) }
         out.put("days", days)
+
+        // minutes studied: keep the bigger day so two phones add up rather than overwrite
+        val study = copy(l.getJSONObject("studySec"))
+        val rs = r.getJSONObject("studySec")
+        rs.keys().forEach { k -> study.put(k, maxOf(study.optInt(k, 0), rs.optInt(k, 0))) }
+        out.put("studySec", study)
 
         // lessons: done stays done, the best score wins, attempts is the bigger count
         val lessons = copy(l.getJSONObject("lessons"))

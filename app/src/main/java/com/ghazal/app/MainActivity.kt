@@ -83,6 +83,12 @@ class MainActivity : ComponentActivity() {
 
         val startScreen = intent?.getStringExtra("screen") ?: ""
         applyTheme(intent?.getStringExtra("theme") ?: "play")
+        // automated test hooks: they only ever run when the intent carries them
+        intent?.getIntExtra("studySeconds", 0)?.let { if (it > 0) store.addStudySeconds(it) }
+        intent?.getIntExtra("remindInSec", 0)?.let { if (it > 0) Reminder.scheduleIn(this, it) }
+        if (android.os.Build.VERSION.SDK_INT >= 33 && Reminder.isOn(this) && !Reminder.canNotify(this)) {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 9)
+        }
         val startTrack = intent?.getStringExtra("track")
         val startTalk = intent?.getStringExtra("scene")
         val startLesson = intent?.getStringExtra("lesson")
@@ -142,6 +148,17 @@ fun AppRoot(
         )
     }
     var toast by remember { mutableStateOf<String?>(null) }
+    val lifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current.lifecycle
+    val studying = route is Route.LessonR || route is Route.QuizR || route is Route.Review ||
+        route is Route.Pron || route is Route.TalkR
+    LaunchedEffect(studying) {
+        while (studying) {
+            kotlinx.coroutines.delay(15_000)
+            if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
+                store.addStudySeconds(15)
+            }
+        }
+    }
     val appCtx = androidx.compose.ui.platform.LocalContext.current
     val tracks = remember { loadTracks(appCtx) }
     val scenes = remember { loadTalk(appCtx) }

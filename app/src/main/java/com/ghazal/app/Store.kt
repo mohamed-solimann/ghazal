@@ -44,6 +44,8 @@ class AppState {
     var startUnit: Int = 1
     var track: String = ""
     var trackAt: Long = 0L
+    /** seconds actually studied, per day; the daily goal and the streak are counted from this */
+    val studySec: MutableMap<String, Int> = mutableMapOf()
     val xpEvents: MutableMap<String, Int> = mutableMapOf()
     val days: MutableMap<String, Int> = mutableMapOf()
     val lessons: MutableMap<String, LessonRec> = mutableMapOf()
@@ -58,6 +60,7 @@ class AppState {
         n.name = name; n.speakMeaning = speakMeaning; n.xpBase = xpBase
         n.placementDone = placementDone; n.startUnit = startUnit
         n.track = track; n.trackAt = trackAt
+        n.studySec.putAll(studySec)
         n.xpEvents.putAll(xpEvents)
         n.days.putAll(days); n.lessons.putAll(lessons); n.cards.putAll(cards); n.badges.addAll(badges)
         n.badgeDates.putAll(badgeDates); n.saved.putAll(saved)
@@ -134,6 +137,7 @@ class Store(private val ctx: Context) {
         s.startUnit = o.optInt("startUnit", 1).coerceAtLeast(1)
         s.track = o.optString("track", "")
         s.trackAt = o.optLong("trackAt", 0L)
+        o.optJSONObject("studySec")?.let { d -> d.keys().forEach { k -> s.studySec[k] = d.optInt(k, 0) } }
         o.optJSONObject("xpEvents")?.let { d ->
             d.keys().forEach { k -> s.xpEvents[k] = d.optInt(k, 0) }
         }
@@ -195,6 +199,9 @@ class Store(private val ctx: Context) {
         o.put("startUnit", state.startUnit)
         o.put("track", state.track)
         o.put("trackAt", state.trackAt)
+        val ss = JSONObject()
+        state.studySec.forEach { (k, v) -> ss.put(k, v) }
+        o.put("studySec", ss)
         val xe = JSONObject()
         state.xpEvents.forEach { (k, v) -> xe.put(k, v) }
         o.put("xpEvents", xe)
@@ -340,17 +347,34 @@ class Store(private val ctx: Context) {
 
     fun todayXp(): Int = state.days[Clock.today()] ?: 0
 
+    /* ---------- daily goal: ten minutes of real study, and the streak follows it ---------- */
+
+    val goalMinutes: Int get() = 10
+    fun goalSeconds(): Int = goalMinutes * 60
+    fun todaySeconds(): Int = state.studySec[Clock.today()] ?: 0
+    fun goalMet(): Boolean = todaySeconds() >= goalSeconds()
+    fun goalMinutesDone(): Int = (todaySeconds() / 60).coerceAtMost(goalMinutes)
+
+    /** called by the clock while a lesson, a test or a review is on screen */
+    fun addStudySeconds(n: Int) {
+        if (n <= 0) return
+        val today = Clock.today()
+        val total = (state.studySec[today] ?: 0) + n
+        state.studySec[today] = total
+        if (total >= goalSeconds() && state.lastDay != today) {
+            state.streak = if (state.lastDay == Clock.yesterday()) state.streak + 1 else 1
+            state.lastDay = today
+            if (state.streak > state.best) state.best = state.streak
+        }
+        save()
+    }
+
     fun addXp(amount: Int) {
         if (amount <= 0) return
         state.xpEvents[java.util.UUID.randomUUID().toString()] = amount
         state.xp += amount
         val today = Clock.today()
         state.days[today] = (state.days[today] ?: 0) + amount
-        if (state.lastDay != today) {
-            state.streak = if (state.lastDay == Clock.yesterday()) state.streak + 1 else 1
-            state.lastDay = today
-            if (state.streak > state.best) state.best = state.streak
-        }
         save()
     }
 
