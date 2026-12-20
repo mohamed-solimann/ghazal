@@ -161,7 +161,7 @@ object Reminder {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val n = NotificationCompat.Builder(ctx, CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_popup_reminder)
+            .setSmallIcon(R.drawable.ic_notify)
             .setContentTitle("غزال")
             .setContentText(
                 if (screen == "review") "عندك كلمات مستنية المراجعة. عشر دقايق وخلاص."
