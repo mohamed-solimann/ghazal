@@ -215,7 +215,7 @@ fun PronScreen(store: Store, tts: TtsEngine, onBack: () -> Unit) {
                 Modifier.size(96.dp).clip(CircleShape)
                     .background(
                         if (listening) Brush.linearGradient(listOf(Color(0xFFB4372E), Color(0xFF7E241E)))
-                        else Brush.linearGradient(listOf(Color(0xFF12796A), Gz.TealDark))
+                        else Brush.linearGradient(listOf(Gz.HeroTop, Gz.TealDark))
                     )
                     .clickable { if (listening) { mic.stop(); listening = false; thinking = false } else begin() },
                 contentAlignment = Alignment.Center

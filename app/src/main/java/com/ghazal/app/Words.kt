@@ -103,7 +103,7 @@ fun WordsScreen(course: Course, store: Store, tts: TtsEngine, speak: (String) ->
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(38.dp).clip(RoundedCornerShape(12.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF12796A), Gz.TealDark))),
+                    .background(Brush.linearGradient(listOf(Gz.HeroTop, Gz.TealDark))),
                 contentAlignment = Alignment.Center
             ) { VIcon(Icons.Filled.Star, Color.White, 20.dp) }
             Spacer(Modifier.width(10.dp))

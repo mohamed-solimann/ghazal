@@ -84,7 +84,7 @@ fun PlacementScreen(
             Spacer(Modifier.height(40.dp))
             Box(
                 Modifier.size(96.dp).clip(RoundedCornerShape(28.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF12796A), Gz.TealDark))),
+                    .background(Brush.linearGradient(listOf(Gz.HeroTop, Gz.TealDark))),
                 contentAlignment = Alignment.Center
             ) { Txt("$right", size = 30.sp, weight = FontWeight.Bold, color = Color.White) }
             Spacer(Modifier.height(18.dp))

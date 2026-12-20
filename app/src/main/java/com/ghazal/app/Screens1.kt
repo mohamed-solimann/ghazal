@@ -281,7 +281,7 @@ fun LevelsScreen(course: Course, store: Store, onOpenUnit: (String) -> Unit) {
         }
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF12796A), Gz.TealDark))).padding(18.dp)
+                .background(Brush.linearGradient(listOf(Gz.HeroTop, Gz.TealDark))).padding(18.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(

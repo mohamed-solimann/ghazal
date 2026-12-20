@@ -268,7 +268,7 @@ fun ReviewScreen(course: Course, store: Store, speak: (String) -> Unit) {
         Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(38.dp).clip(RoundedCornerShape(12.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF12796A), Gz.TealDark))),
+                    .background(Brush.linearGradient(listOf(Gz.HeroTop, Gz.TealDark))),
                 contentAlignment = Alignment.Center
             ) { Txt("ب", size = 17.sp, weight = FontWeight.Bold, color = Color.White) }
             Spacer(Modifier.width(10.dp))
@@ -330,7 +330,7 @@ fun ReviewScreen(course: Course, store: Store, speak: (String) -> Unit) {
                 Column(
                     Modifier.fillMaxSize().clip(RoundedCornerShape(24.dp))
                         .background(
-                            if (revealed) Brush.linearGradient(listOf(Color(0xFF12796A), Gz.TealDark))
+                            if (revealed) Brush.linearGradient(listOf(Gz.HeroTop, Gz.TealDark))
                             else Brush.linearGradient(listOf(Gz.Card, Gz.Card))
                         )
                         .border(1.dp, if (revealed) Color.Transparent else Gz.Line, RoundedCornerShape(24.dp))
@@ -518,7 +518,7 @@ fun ProfileScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(38.dp).clip(RoundedCornerShape(12.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF12796A), Gz.TealDark))),
+                    .background(Brush.linearGradient(listOf(Gz.HeroTop, Gz.TealDark))),
                 contentAlignment = Alignment.Center
             ) { Txt(initial, size = 17.sp, weight = FontWeight.Bold, color = Color.White) }
             Spacer(Modifier.width(10.dp))
@@ -530,7 +530,7 @@ fun ProfileScreen(
         Spacer(Modifier.height(14.dp))
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF12796A), Gz.TealDark))).padding(20.dp)
+                .background(Brush.linearGradient(listOf(Gz.HeroTop, Gz.TealDark))).padding(20.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(

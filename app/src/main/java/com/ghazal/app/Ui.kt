@@ -247,7 +247,7 @@ fun BrandRow(streak: Int, xp: Int) {
     Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier.size(38.dp).clip(RoundedCornerShape(12.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF12796A), Gz.TealDark))),
+                .background(Brush.linearGradient(listOf(Gz.HeroTop, Gz.TealDark))),
             contentAlignment = Alignment.Center
         ) { Txt("غ", size = 20.sp, weight = FontWeight.Bold, color = Color.White) }
         Spacer(Modifier.width(9.dp))
