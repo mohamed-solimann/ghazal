@@ -92,8 +92,27 @@ def main():
     t = texts()
     print("after goal:", t[:8])
 
+    sh(f"adb shell pm grant {PKG} android.permission.POST_NOTIFICATIONS || true")
     start("--es screen profile")
-    on = tap_node(lambda n: n.get("class", "").endswith("Switch"))
+    def find_switch():
+        for n in dump().iter():
+            if n.get("class", "").endswith("Switch") or n.get("checkable") == "true":
+                return n
+        return None
+    node = None
+    for i in range(5):
+        node = find_switch()
+        if node is not None:
+            break
+        sh("adb shell input swipe 160 520 160 200 300")
+        time.sleep(2)
+    on = False
+    if node is not None:
+        b = node.get("bounds", "")
+        nums = [int(v) for v in re.findall(r"-?\d+", b)]
+        if len(nums) == 4:
+            sh(f"adb shell input tap {(nums[0]+nums[2])//2} {(nums[1]+nums[3])//2}")
+            on = True
     print("reminder switch tapped:", on)
     time.sleep(1)
     shot("reminder_settings.png")
